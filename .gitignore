@@ -1,0 +1,26 @@
+# Helm runtime data: activity DB, logs. NEVER commit.
+/data/
+# Local user config (ship config.example.yaml instead)
+/config.yaml
+/never_watch.yaml
+/profile.yaml
+/.env
+/.env.tmp
+/system_profile.json
+/onboarding.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+/packaging/build/
+/packaging/dist/
+/techniques/

@@ -1,0 +1,21 @@
+# Helm configuration. Copy to ~/helm/config.yaml and edit; anything omitted uses
+# the defaults in src/helm/config.py. All activity data lives in ~/helm/data/.
+
+# Raw events (app switches, file events, domains...) are deleted after this many
+# hours. Only detected patterns and recommendations are kept. Max 168 (7 days).
+retention_hours: 24
+
+# Length of a watching session started from the menu bar. Time spent paused
+# doesn't count.
+session_minutes: 15
+
+# Quick test cycle for trying Helm out: menu "Start quick test" or
+# `helm session --quick`. 1–5 active minutes; the full pipeline still runs.
+test_session_minutes: 2
+
+# Global pause/resume hotkey. Modifiers: ctrl, option, cmd, shift. Key: a letter.
+# Uses macOS's hotkey registration: Helm is told only when THIS combo is pressed,
+# it never sees your other keystrokes.
+hotkey: ctrl+option+cmd+p
+
+# The never-watch list lives in ~/helm/never_watch.yaml (menu: "Edit never-watch list…").

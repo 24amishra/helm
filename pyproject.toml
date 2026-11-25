@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helm"
+version = "0.1.0"
+description = "Local-first macOS agent that learns how you work (metadata only) and sets up reversible automations for you."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "rumps>=0.4.0",
+    "pyobjc-framework-Cocoa>=10.3",
+    "pyobjc-framework-Quartz>=10.3",              # idle seconds (no permission needed)
+    "pyobjc-framework-ApplicationServices>=10.3", # focused window title (Accessibility)
+    "pyobjc-framework-WebKit>=10.3",              # HELM's windows (WKWebView)
+    "anthropic>=2.12",
+    "mem0ai>=2.2",               # persistent memory (open source, on this Mac)
+    "fastembed>=0.9",            # local embeddings for mem0 (bge-small, ~67 MB)
+    "quickmachotkey>=2023.11",   # Carbon RegisterEventHotKey: sees ONLY our hotkey, no Accessibility needed
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+app = ["py2app>=0.28"]       # builds Helm.app (install.sh)
+
+[project.scripts]
+helm = "helm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+helm = ["techniques_seed.json", "ui/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

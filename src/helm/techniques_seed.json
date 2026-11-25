@@ -1,0 +1,968 @@
+[
+ {
+  "id": "auto-file-downloads",
+  "title": "Auto-file downloads the moment they land",
+  "summary": "A rule watches Downloads and moves each new file into the right folder by type or name, so you never drag files by hand.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files",
+   "browser"
+  ],
+  "signals": [
+   "download_then_file",
+   "downloads_clutter"
+  ],
+  "steps": [
+   "Pick 2-4 destination folders you already use (e.g. Documents/School, Documents/Invoices).",
+   "Let HELM create a rule: file type/name pattern \u2192 folder.",
+   "Download something and check it was filed; undo anytime."
+  ],
+  "tools": [
+   "HELM"
+  ],
+  "helm_actions": [
+   "move_files_rule"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 15,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "archive-old-downloads",
+  "title": "Archive the Downloads backlog automatically",
+  "summary": "Files untouched for 90+ days move into a dated Archive folder, nothing is deleted, so Downloads stays usable.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "downloads_clutter"
+  ],
+  "steps": [
+   "Choose an archive location (e.g. Documents/Archive).",
+   "HELM moves files older than 90 days there, logging every move.",
+   "Re-run monthly or let HELM do it on a schedule (with your approval)."
+  ],
+  "tools": [
+   "HELM"
+  ],
+  "helm_actions": [
+   "move_files_rule"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "screenshots-folder",
+  "title": "Save screenshots to their own folder",
+  "summary": "Stop screenshots piling up on the Desktop by sending them to a dedicated folder.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Screenshot"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "desktop_screenshots"
+  ],
+  "steps": [
+   "Press Shift-Command-5 to open the Screenshot toolbar.",
+   "Click Options \u2192 Save to \u2192 Other Location\u2026 and choose a Screenshots folder.",
+   "Optionally let HELM move the existing Desktop screenshots there."
+  ],
+  "tools": [
+   "macOS Screenshot"
+  ],
+  "helm_actions": [
+   "move_files_rule"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 5,
+  "setup_minutes": 2,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "installer-cleanup",
+  "title": "Clear leftover app installers",
+  "summary": "Installer files (.dmg/.pkg) are useless after installing; moving them out frees space and declutters Downloads.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "leftover_installers"
+  ],
+  "steps": [
+   "HELM moves .dmg/.pkg files from Downloads into an Installers folder for review.",
+   "Delete the folder yourself once you've checked it."
+  ],
+  "tools": [
+   "HELM"
+  ],
+  "helm_actions": [
+   "move_files_rule"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 1,
+  "setup_minutes": 2,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "duplicate-review",
+  "title": "Review duplicate downloads in one place",
+  "summary": "Files named like 'report (1).pdf' usually mean the same thing was downloaded twice; gathering them makes cleanup a 2-minute job.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "duplicate_files"
+  ],
+  "steps": [
+   "HELM gathers likely duplicates into a Review folder (nothing deleted).",
+   "Keep the right copy, trash the rest."
+  ],
+  "tools": [
+   "HELM"
+  ],
+  "helm_actions": [
+   "move_files_rule"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 3,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "startup-workspace-shortcut",
+  "title": "One click to open your whole work setup",
+  "summary": "A Shortcut opens the apps and web pages you always start with, in one go.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Shortcuts"
+  ],
+  "categories": [
+   "productivity"
+  ],
+  "signals": [
+   "startup_routine"
+  ],
+  "steps": [
+   "Open the Shortcuts app \u2192 New Shortcut.",
+   "Add 'Open App' for each app and 'Open URLs' for the sites you start with.",
+   "Pin it to the menu bar or assign a keyboard shortcut in the shortcut's details."
+  ],
+  "tools": [
+   "Shortcuts"
+  ],
+  "helm_actions": [
+   "open_apps",
+   "open_urls",
+   "run_shortcut"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "chrome-startup-pages",
+  "title": "Make Chrome open your daily pages automatically",
+  "summary": "Chrome can reopen a fixed set of pages every time it starts, so you stop retyping or hunting for them.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Google Chrome"
+  ],
+  "categories": [
+   "browser"
+  ],
+  "signals": [
+   "startup_routine",
+   "renavigation"
+  ],
+  "steps": [
+   "Chrome \u2192 Settings \u2192 On startup \u2192 Open a specific page or set of pages.",
+   "Add the pages you open every day."
+  ],
+  "tools": [
+   "Google Chrome"
+  ],
+  "helm_actions": [
+   "open_urls"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 5,
+  "setup_minutes": 3,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "pin-frequent-pages",
+  "title": "Pin the pages you keep going back to",
+  "summary": "Pinned tabs or bookmarks-bar shortcuts turn repeated navigation into one click.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Google Chrome"
+  ],
+  "categories": [
+   "browser"
+  ],
+  "signals": [
+   "renavigation"
+  ],
+  "steps": [
+   "Right-click the tab \u2192 Pin, or press Command-D to bookmark it to the bookmarks bar.",
+   "Show the bar with Shift-Command-B."
+  ],
+  "tools": [
+   "Google Chrome"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 5,
+  "setup_minutes": 1,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "window-tiling",
+  "title": "Put two apps side by side instead of switching",
+  "summary": "When you bounce between two apps, tiling them side by side removes the switching entirely.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [],
+  "categories": [],
+  "signals": [
+   "high_app_switching",
+   "copy_between_apps"
+  ],
+  "steps": [
+   "Hover over a window's green button and choose a tile layout (or drag the window to the screen edge on recent macOS).",
+   "Put the second app in the other half."
+  ],
+  "tools": [
+   "macOS"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 1,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "clipboard-history",
+  "title": "Use a clipboard history instead of copy-switch-paste loops",
+  "summary": "Copy several things in one pass, then paste them all in the other app, instead of switching back and forth for each item.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [],
+  "categories": [],
+  "signals": [
+   "copy_between_apps"
+  ],
+  "steps": [
+   "Install a clipboard manager (e.g. Raycast's Clipboard History or Maccy).",
+   "Copy everything you need first, then paste from the history."
+  ],
+  "tools": [
+   "Raycast",
+   "Maccy"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "launcher-search",
+  "title": "Open files and apps by typing, not clicking",
+  "summary": "A keyboard launcher finds any file, folder or app in a second, replacing click-heavy Finder navigation.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "many_clicks",
+   "renavigation"
+  ],
+  "steps": [
+   "Press Command-Space (Spotlight) and type part of a file or app name.",
+   "For more power, try Raycast or Alfred."
+  ],
+  "tools": [
+   "Spotlight",
+   "Raycast"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 2,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "finder-smart-folders",
+  "title": "Smart Folders for files you search for repeatedly",
+  "summary": "A saved search that always shows, e.g., every PDF from this month, without navigating folders.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files"
+  ],
+  "signals": [
+   "renavigation",
+   "pdf_heavy"
+  ],
+  "steps": [
+   "Finder \u2192 File \u2192 New Smart Folder.",
+   "Set criteria (Kind is PDF, Last opened is this week\u2026) and click Save; add it to the sidebar."
+  ],
+  "tools": [
+   "Finder"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 5,
+  "setup_minutes": 3,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "text-replacements",
+  "title": "Text shortcuts for phrases you type over and over",
+  "summary": "Type a short code like ';addr' and macOS expands it to the full text, everywhere.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [],
+  "categories": [
+   "email",
+   "communication",
+   "documents"
+  ],
+  "signals": [
+   "email_heavy",
+   "communication",
+   "docs_writing"
+  ],
+  "steps": [
+   "System Settings \u2192 Keyboard \u2192 Text Replacements \u2192 +.",
+   "Add a short code and the full phrase (address, sign-off, standard reply)."
+  ],
+  "tools": [
+   "macOS"
+  ],
+  "helm_actions": [
+   "text_replacement"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "mail-rules",
+  "title": "Let Mail file and flag messages automatically",
+  "summary": "Rules sort newsletters, receipts and messages from key people as they arrive.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Mail"
+  ],
+  "categories": [
+   "email"
+  ],
+  "signals": [
+   "email_heavy"
+  ],
+  "steps": [
+   "Mail \u2192 Settings \u2192 Rules \u2192 Add Rule.",
+   "Choose conditions (From, Subject contains\u2026) and the action (Move to mailbox, Flag)."
+  ],
+  "tools": [
+   "Apple Mail"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 15,
+  "setup_minutes": 10,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "email-templates",
+  "title": "Saved replies for emails you write again and again",
+  "summary": "Templates turn a 5-minute repeat reply into a click.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Mail",
+   "Gmail"
+  ],
+  "categories": [
+   "email"
+  ],
+  "signals": [
+   "email_heavy"
+  ],
+  "steps": [
+   "In Gmail: Settings \u2192 See all settings \u2192 Advanced \u2192 Templates \u2192 Enable; then compose \u2192 \u22ee \u2192 Templates \u2192 Save draft as template.",
+   "In Apple Mail, use Text Replacements for common replies."
+  ],
+  "tools": [
+   "Gmail",
+   "Apple Mail"
+  ],
+  "helm_actions": [
+   "text_replacement"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 20,
+  "setup_minutes": 10,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "booking-page",
+  "title": "A booking page instead of scheduling back-and-forth",
+  "summary": "Share one link where people pick a free slot; no more 'does Tuesday work?' threads.",
+  "for_roles": [
+   "smb",
+   "professional",
+   "teacher"
+  ],
+  "apps": [
+   "Google Calendar",
+   "Calendar"
+  ],
+  "categories": [
+   "calendar",
+   "email"
+  ],
+  "signals": [
+   "email_heavy",
+   "communication"
+  ],
+  "steps": [
+   "Google Calendar \u2192 Create \u2192 Appointment schedule (or use Calendly).",
+   "Set your availability and share the booking link in your signature."
+  ],
+  "tools": [
+   "Google Calendar",
+   "Calendly"
+  ],
+  "helm_actions": [],
+  "cost": "freemium",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 15,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "forms-to-sheets",
+  "title": "Collect information with a form instead of retyping it",
+  "summary": "A form writes answers straight into a spreadsheet, ending manual data entry (sign-ups, orders, quiz results).",
+  "for_roles": [
+   "teacher",
+   "smb",
+   "professional"
+  ],
+  "apps": [
+   "Google Sheets",
+   "Google Forms",
+   "Excel"
+  ],
+  "categories": [
+   "spreadsheets"
+  ],
+  "signals": [
+   "spreadsheet_heavy",
+   "copy_between_apps"
+  ],
+  "steps": [
+   "Create a Google Form with the fields you keep retyping.",
+   "Responses tab \u2192 Link to Sheets.",
+   "Share the form link instead of collecting info by email."
+  ],
+  "tools": [
+   "Google Forms",
+   "Google Sheets"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 20,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "classroom-comment-bank",
+  "title": "Reuse feedback with a comment bank",
+  "summary": "Save feedback you give often and insert it in one click while grading.",
+  "for_roles": [
+   "teacher"
+  ],
+  "apps": [
+   "Google Classroom"
+  ],
+  "categories": [
+   "browser"
+  ],
+  "signals": [
+   "copy_between_apps",
+   "docs_writing"
+  ],
+  "steps": [
+   "In Google Classroom's grading tool, open the Comment bank.",
+   "Add your most-used comments; insert them while grading.",
+   "Outside Classroom, use Text Replacements for the same comments."
+  ],
+  "tools": [
+   "Google Classroom"
+  ],
+  "helm_actions": [
+   "text_replacement"
+  ],
+  "cost": "free",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 15,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "recurring-invoices",
+  "title": "Recurring invoices and payment reminders",
+  "summary": "Your accounting/payments app can send repeat invoices and chase late payments automatically.",
+  "for_roles": [
+   "smb"
+  ],
+  "apps": [
+   "QuickBooks",
+   "Square",
+   "Stripe"
+  ],
+  "categories": [
+   "finance",
+   "spreadsheets"
+  ],
+  "signals": [
+   "spreadsheet_heavy",
+   "pdf_heavy"
+  ],
+  "steps": [
+   "In your invoicing app, turn an existing invoice into a recurring one.",
+   "Enable automatic payment reminders."
+  ],
+  "tools": [
+   "QuickBooks",
+   "Square",
+   "Stripe"
+  ],
+  "helm_actions": [],
+  "cost": "paid",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 20,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "ai-draft-replies",
+  "title": "Draft replies with an AI assistant from bullet points",
+  "summary": "Write 3 bullets, let an assistant turn them into a polished reply, then edit.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Claude"
+  ],
+  "categories": [
+   "email",
+   "communication"
+  ],
+  "signals": [
+   "email_heavy",
+   "communication",
+   "docs_writing"
+  ],
+  "steps": [
+   "Open claude.ai (or the Claude app).",
+   "Paste the thread or summarize it, add your bullet points, ask for a reply in your tone.",
+   "Review before sending: never paste anything sensitive you wouldn't share."
+  ],
+  "tools": [
+   "Claude"
+  ],
+  "helm_actions": [],
+  "cost": "freemium",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "ai-research-summaries",
+  "title": "Let an AI read long pages and documents for you first",
+  "summary": "Ask for a summary and the key facts before deciding what to read in full.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Claude",
+   "Google Chrome"
+  ],
+  "categories": [
+   "browser",
+   "documents"
+  ],
+  "signals": [
+   "browser_research",
+   "pdf_heavy"
+  ],
+  "steps": [
+   "Upload the PDF or paste the article into Claude.",
+   "Ask: 'Summarize in 5 bullets and list anything I need to act on.'"
+  ],
+  "tools": [
+   "Claude"
+  ],
+  "helm_actions": [],
+  "cost": "freemium",
+  "data_leaves_mac": true,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 2,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "dictate-long-messages",
+  "title": "Speak long messages instead of typing them",
+  "summary": "Dictation is typically 2-3x faster than typing for drafts.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Wispr Flow"
+  ],
+  "categories": [
+   "email",
+   "communication",
+   "documents"
+  ],
+  "signals": [
+   "email_heavy",
+   "docs_writing"
+  ],
+  "steps": [
+   "Turn on macOS Dictation (System Settings \u2192 Keyboard \u2192 Dictation) or use Wispr Flow.",
+   "Dictate a rough draft, then edit."
+  ],
+  "tools": [
+   "macOS Dictation",
+   "Wispr Flow"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 20,
+  "setup_minutes": 2,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "focus-modes",
+  "title": "Focus mode for deep-work blocks",
+  "summary": "Silence chat and email notifications while you work, so you switch apps less.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [],
+  "categories": [
+   "communication"
+  ],
+  "signals": [
+   "high_app_switching",
+   "communication"
+  ],
+  "steps": [
+   "System Settings \u2192 Focus \u2192 + \u2192 Work.",
+   "Allow only the people/apps you need; schedule it for your deep-work hours."
+  ],
+  "tools": [
+   "macOS Focus"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 30,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "pdf-quick-actions",
+  "title": "Combine and convert files right from Finder",
+  "summary": "Select files \u2192 right-click \u2192 Quick Actions \u2192 Create PDF; no extra app or website needed.",
+  "for_roles": [
+   "all"
+  ],
+  "apps": [
+   "Finder"
+  ],
+  "categories": [
+   "files",
+   "documents"
+  ],
+  "signals": [
+   "pdf_heavy"
+  ],
+  "steps": [
+   "Select the images/PDFs in Finder.",
+   "Right-click \u2192 Quick Actions \u2192 Create PDF."
+  ],
+  "tools": [
+   "Finder"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 5,
+  "setup_minutes": 1,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "claude-code-commands",
+  "title": "Turn prompts you repeat into Claude Code slash commands",
+  "summary": "Save a reusable prompt as a custom command and run it with /name instead of retyping it.",
+  "for_roles": [
+   "developer",
+   "student"
+  ],
+  "apps": [
+   "Claude Code"
+  ],
+  "categories": [
+   "developer-tools"
+  ],
+  "signals": [
+   "coding"
+  ],
+  "steps": [
+   "Create .claude/commands/<name>.md in your project with the prompt text.",
+   "Run it in Claude Code as /<name>."
+  ],
+  "tools": [
+   "Claude Code"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 15,
+  "setup_minutes": 5,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "claude-code-hooks",
+  "title": "Let Claude Code run your formatter/tests automatically",
+  "summary": "Hooks run commands at set points (e.g. after every edit), so you stop switching to the terminal to run them.",
+  "for_roles": [
+   "developer"
+  ],
+  "apps": [
+   "Claude Code",
+   "Terminal"
+  ],
+  "categories": [
+   "developer-tools"
+  ],
+  "signals": [
+   "coding",
+   "high_app_switching"
+  ],
+  "steps": [
+   "Ask Claude Code to add a PostToolUse hook in .claude/settings.json that runs your formatter or tests.",
+   "Review the hook before saving it."
+  ],
+  "tools": [
+   "Claude Code"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 20,
+  "setup_minutes": 10,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "vscode-tasks",
+  "title": "Run repeated terminal commands as VS Code tasks",
+  "summary": "Define your build/test/run commands once and launch them from VS Code with a shortcut.",
+  "for_roles": [
+   "developer",
+   "student"
+  ],
+  "apps": [
+   "VS Code",
+   "Terminal"
+  ],
+  "categories": [
+   "developer-tools"
+  ],
+  "signals": [
+   "coding",
+   "high_app_switching"
+  ],
+  "steps": [
+   "Command Palette \u2192 Tasks: Configure Task.",
+   "Add your commands to tasks.json; bind 'Run Task' to a key."
+  ],
+  "tools": [
+   "VS Code"
+  ],
+  "helm_actions": [],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 15,
+  "setup_minutes": 10,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ },
+ {
+  "id": "shell-aliases",
+  "title": "Short aliases for command sequences you repeat",
+  "summary": "One word runs a whole sequence of terminal commands.",
+  "for_roles": [
+   "developer"
+  ],
+  "apps": [
+   "Terminal"
+  ],
+  "categories": [
+   "developer-tools"
+  ],
+  "signals": [
+   "coding"
+  ],
+  "steps": [
+   "HELM writes the alias into a separate file sourced by ~/.zshrc (undo = delete that file).",
+   "Open a new terminal and use it."
+  ],
+  "tools": [
+   "zsh"
+  ],
+  "helm_actions": [
+   "shell_alias"
+  ],
+  "cost": "free",
+  "data_leaves_mac": false,
+  "minutes_saved_per_week": 10,
+  "setup_minutes": 3,
+  "origin": "seed",
+  "sources": [],
+  "added": "2026-11-23"
+ }
+]

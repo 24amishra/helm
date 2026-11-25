@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --orange:#C8501A; --orange-dark:#A8410F; --orange-soft:#E9875A;
+  --peach:#FFE3D0; --peach-2:#FFF4EC; --peach-3:#FFFAF6;
+  --ink:#2B1A10; --muted:#7A5A48; --faint:#B39684; --line:#F1D9C8; --white:#fff;
+  --ok:#2E8B57; --bad:#B3261E; --radius:16px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --shadow:0 1px 2px rgba(120,60,20,.06), 0 8px 24px rgba(120,60,20,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--white);color:var(--ink);
+  font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--orange);text-underline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:11px;padding:9px 15px;border:1px solid var(--line);background:var(--white);color:var(--ink);
+  transition:transform .15s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+button:hover{border-color:var(--orange-soft)}
+button:active{transform:scale(.98)}
+button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+button.primary:hover{background:var(--orange-dark)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button.ghost:hover{background:var(--peach-2);color:var(--ink)}
+button.big{font-size:16px;padding:13px 22px}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px var(--peach)}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.muted{color:var(--muted)} .faint{color:var(--faint);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--peach);color:var(--orange-dark);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.pill.grey{background:#F3EEEA;color:var(--muted)} .pill.green{background:#E3F4EA;color:var(--ok)}
+.card{background:var(--peach-3);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.row{display:flex;gap:12px;align-items:center} .wrap{flex-wrap:wrap} .grow{flex:1}
+.grid{display:grid;gap:14px} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+.stat{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--orange);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.brand{font-weight:800;letter-spacing:.24em;color:var(--orange);font-size:13px}
+
+/* ---------- transitions ---------- */
+@keyframes in-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes in-right{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes in-left{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes out-fade{to{opacity:0;transform:translateY(-6px)}}
+.enter{animation:in-up .42s var(--ease) both}
+.enter-r{animation:in-right .45s var(--ease) both}
+.enter-l{animation:in-left .45s var(--ease) both}
+.stagger>*{animation:in-up .45s var(--ease) both}
+.stagger>*:nth-child(2){animation-delay:.05s}.stagger>*:nth-child(3){animation-delay:.1s}
+.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.2s}.stagger>*:nth-child(6){animation-delay:.25s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- onboarding ---------- */
+#onb{min-height:100vh;display:grid;place-items:center;padding:56px 24px 32px;
+  background:radial-gradient(1200px 600px at 50% -10%, var(--peach) 0%, var(--white) 60%)}
+.onb-card{width:min(620px,100%)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:26px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:all .35s var(--ease)}
+.dots i.on{width:22px;background:var(--orange)}
+.hero-mark{width:72px;height:72px;border-radius:20px;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;margin:0 auto 22px;box-shadow:0 10px 30px rgba(200,80,26,.35)}
+.center{text-align:center}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.choice{padding:16px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:all .2s var(--ease)}
+.choice .ic{font-size:22px;display:block;margin-bottom:6px}
+.choice.sel{border-color:var(--orange);background:var(--peach-2);box-shadow:0 0 0 4px var(--peach)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:300px;overflow:auto;padding:4px;margin:10px 0}
+.app{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;text-align:left;min-width:0}
+.app img{width:26px;height:26px;flex:none}
+.tile{width:26px;height:26px;flex:none;border-radius:7px;background:var(--peach);color:var(--orange-dark);display:grid;place-items:center;font-weight:700;font-size:13px} .app span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app.sel{border-color:var(--orange);background:var(--peach-2)}
+.chosen{display:flex;gap:8px;min-height:34px;flex-wrap:wrap}
+.chosen .pill{font-size:13px;padding:5px 12px}
+.list-check{list-style:none;padding:0;margin:0}
+.list-check li{display:flex;gap:10px;padding:7px 0;color:var(--ink)}
+.list-check li:before{content:"✓";color:var(--orange);font-weight:800}
+.list-x li:before{content:"✕";color:var(--faint)}
+.scan{width:120px;height:120px;margin:10px auto 18px;border-radius:50%;border:4px solid var(--peach);border-top-color:var(--orange);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.stickybar{position:sticky;bottom:0;padding:14px 0 4px;background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 35%)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+
+/* ---------- app shell ---------- */
+#shell{display:grid;grid-template-columns:224px 1fr;height:100vh}
+aside{background:var(--peach-3);border-right:1px solid var(--line);padding:46px 12px 14px;display:flex;flex-direction:column;gap:2px}
+aside .head{display:flex;gap:10px;align-items:center;padding:0 10px 18px}
+.nav{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;padding:9px 12px;border-radius:10px;color:var(--muted);text-align:left}
+.nav:hover{background:var(--peach-2);color:var(--ink)}
+.nav.on{background:var(--white);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.nav .badge{margin-left:auto;background:var(--orange);color:#fff;border-radius:9px;font-size:11px;padding:1px 7px;font-weight:700}
+aside .foot{margin-top:auto;padding:10px;font-size:12px;color:var(--muted)}
+.statusdot{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block}
+.statusdot.watching{background:var(--orange);box-shadow:0 0 0 4px var(--peach);animation:pulse 1.6s infinite}
+.statusdot.paused{background:#D4A017}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,227,208,.4)}}
+main{overflow:auto;padding:40px 38px 40px}
+.view{max-width:880px}
+
+/* ---------- home ---------- */
+.session-card{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.ring circle{transition:stroke-dashoffset .9s var(--ease)}
+.rec{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:start}
+.rec .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rec .why{color:var(--ink);margin-top:4px}
+.rec .actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:132px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius)}
+.bar{height:8px;background:var(--peach);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--orange);border-radius:9px;transition:width .8s var(--ease)}
+.timeline{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:340px;overflow:auto;white-space:pre}
+.chips{display:flex;gap:6px;flex-wrap:wrap} .chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
+.chip button{border:0;padding:0 6px;background:transparent;color:var(--faint)}
+.livecard{position:fixed;right:22px;bottom:22px;width:360px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;z-index:60;animation:in-up .4s var(--ease) both}
+.livecard .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);font-weight:600}
+.livecard h3{margin:6px 0 4px;font-size:15px}.livecard p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45}
+.livecard .row{gap:8px}.livecard .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:16px;color:var(--faint);cursor:pointer;padding:2px 6px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);animation:in-up .35s var(--ease) both;z-index:50;max-width:380px}
+
+/* ---------- sheet (setup, previews, confirms) ---------- */
+#sheet-bg{position:fixed;inset:0;background:rgba(43,26,16,.28);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);z-index:20}
+#sheet-bg.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:50%;top:50%;width:min(600px,92vw);max-height:86vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(60,25,5,.25);
+  transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:all .38s var(--ease);z-index:21;padding:26px 28px}
+#sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+ol.stages{list-style:none;padding:0;margin:6px 0 0}
+ol.stages li{display:flex;align-items:center;gap:12px;padding:8px 2px;color:var(--faint);transition:color .3s}
+ol.stages li.done,ol.stages li.active{color:var(--ink)} ol.stages li.active{font-weight:600}
+.sdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;transition:all .3s var(--ease)}
+li.done .sdot{background:var(--orange);border-color:var(--orange);color:#fff;transform:scale(1.05)}
+li.active .sdot{border-color:var(--orange);border-top-color:transparent;animation:spin .8s linear infinite}
+li.failed .sdot{background:var(--bad);border-color:var(--bad);color:#fff}
+.warn{background:#FFF4E5;border:1px solid #F5C58A;border-radius:12px;padding:10px 13px;margin:10px 0}
+.sys{background:#FDECEA;border:1px solid #F2B8B5;border-radius:12px;padding:10px 13px;margin:10px 0}
+.bigcheck{width:66px;height:66px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:32px;margin:4px 0 14px;animation:pop .5s var(--ease) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+ul.plan{margin:6px 0 0;padding-left:18px} ul.plan li{margin:4px 0}
+pre{white-space:pre-wrap;font-size:12px;background:var(--peach-3);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:260px;overflow:auto}
+.bad{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600}
+
+/* ---------- live workspace (design / checks / runs) ---------- */
+#sheet.wide{width:min(1000px,95vw)}
+.livegrid{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.lv-sec{margin-bottom:12px}
+.lv-h{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.lv-think{background:var(--peach-3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:110px;overflow:auto;font-size:13px;color:var(--muted);white-space:pre-wrap}
+.ide{background:#1F1611;color:#F4E6DA;border-radius:12px;overflow:hidden;border:1px solid #3a2a20;box-shadow:0 8px 24px rgba(40,20,8,.25)}
+.ide-tabs{display:flex;gap:2px;background:#170F0B;padding:6px 6px 0;overflow-x:auto}
+.ide-tab{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#B59C8A;padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;border:0;background:transparent}
+.ide-tab.on{background:#1F1611;color:#FFE3D0}
+.ide-tab .dotw{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange-soft);margin-left:6px;animation:pulse 1.2s infinite}
+.ide-meta{font:11.5px ui-monospace,Menlo,monospace;color:#B59C8A;padding:6px 12px;border-bottom:1px solid #33241b}
+.ide-body{display:grid;grid-template-columns:auto 1fr;max-height:300px;overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ide-ln{color:#6E5546;text-align:right;padding:8px 10px 8px 12px;user-select:none;white-space:pre;border-right:1px solid #33241b}
+.ide-code{padding:8px 12px;white-space:pre;color:#F4E6DA;min-height:60px}
+.tk-c{color:#8C7464;font-style:italic}.tk-s{color:#FFC7A3}.tk-k{color:#F08A56;font-weight:600}.tk-f{color:#9ED0C0}.tk-v{color:#E7B8F0}
+.caret{display:inline-block;width:7px;height:14px;background:#FFE3D0;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ide-empty{color:#8C7464;padding:14px;font:12px ui-monospace,Menlo,monospace}
+.lv-checks{list-style:none;padding:0;margin:0;max-height:220px;overflow:auto}
+.lv-checks li{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px;animation:in-up .3s var(--ease) both}
+.lv-checks li .ic{font-weight:800}.lv-checks li.c-ok .ic{color:var(--ok)}.lv-checks li.c-bad .ic{color:var(--bad)}.lv-checks li.c-info .ic{color:#C48A1A}
+.lv-checks li.c-bad{color:var(--bad)}
+.lv-checks .d{color:var(--muted);font-size:12px}
+.term{background:#120C09;color:#E9DCD2;border-radius:12px;padding:10px 12px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
+.term .cmd{color:#F08A56}.term .ok{color:#7CCB9B}.term .bad{color:#F08080}.term .dim{color:#8C7464}
+.searchq{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+</style></head>
+<body>
+<div id="root"></div>
+<div id="sheet-bg" onclick="sheetBgClick()"></div><div id="sheet"></div>
+<script>
+/* ======================= bridge ======================= */
+const pending = {}; let nextId = 1;
+function call(method, args = {}) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++; pending[id] = {resolve, reject};
+    window.webkit.messageHandlers.helm.postMessage({id, method, args});
+  });
+}
+const handlers = {};
+window.helm = {
+  _resolve(id, res) { const p = pending[id]; if (!p) return; delete pending[id]; res.ok ? p.resolve(res.result) : p.reject(new Error(res.error)); },
+  _emit(event, data) { (handlers[event] || []).forEach(f => f(data)); },
+};
+const on = (e, f) => (handlers[e] = handlers[e] || []).push(f);
+
+/* ======================= helpers ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtMin = s => s == null ? "–" : `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const ago = ts => { if (!ts) return "never"; const d = (Date.now()/1000 - ts); return d < 90 ? "just now" : d < 3600 ? `${Math.round(d/60)} min ago` : d < 86400 ? `${Math.round(d/3600)} h ago` : `${Math.round(d/86400)} d ago`; };
+function swap(el, html, cls = "enter") {
+  // synchronous: callers may touch the new DOM right after
+  el.innerHTML = html; el.firstElementChild && el.firstElementChild.classList.add(cls);
+}
+function swapRoot(html) {
+  // whole-screen change (onboarding ↔ app): fade the old screen out, then the new one in
+  return new Promise(res => {
+    const root = $("#root");
+    if (!root.firstElementChild) { swap(root, html); return res(); }
+    root.style.transition = "opacity .18s var(--ease)"; root.style.opacity = "0";
+    setTimeout(() => { swap(root, html); root.style.opacity = "1"; res(); }, 180);
+  });
+}
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3800); }
+function fail(e) { toast(e.message || String(e)); }
+
+/* ======================= sheet ======================= */
+let sheetClosable = true;
+function openSheet(html, closable = true) { sheetClosable = closable; $("#sheet").innerHTML = html; $("#sheet").classList.add("on"); $("#sheet-bg").classList.add("on"); }
+function setSheet(html) { const s = $("#sheet"); s.innerHTML = html; s.firstElementChild && s.firstElementChild.classList.add("enter"); }
+function closeSheet() { $("#sheet").classList.remove("on", "wide"); $("#sheet-bg").classList.remove("on"); }
+function sheetBgClick() { if (sheetClosable) closeSheet(); }
+function confirmSheet(title, body, okLabel = "Confirm", danger = false) {
+  return new Promise(res => {
+    openSheet(`<div><h2>${esc(title)}</h2><p class="muted">${body}</p><div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="ghost" id="cn">Cancel</button><button class="primary" id="cy" ${danger ? 'style="background:var(--bad);border-color:var(--bad)"' : ""}>${esc(okLabel)}</button></div></div>`);
+    $("#cn").onclick = () => { closeSheet(); res(false); }; $("#cy").onclick = () => { closeSheet(); res(true); };
+  });
+}
+
+/* ======================= app state ======================= */
+let S = null;           // get_state()
+let route = "home";
+async function refresh() { S = await call("get_state"); }
+
+/* ======================= onboarding ======================= */
+const OB = { step: 0, role: null, detail: "", apps: [], all: null, audit: null };
+const OB_STEPS = ["welcome", "role", "apps", "permission", "auditing", "results", "claude"];
+function obRender(dir = 1) {
+  const step = OB_STEPS[OB.step];
+  const body = ({welcome: obWelcome, role: obRole, apps: obApps, permission: obPermission, auditing: obAuditing, results: obResults, claude: obClaude})[step]();
+  if (!$("#onb")) {
+    $("#root").innerHTML = (`<div id="onb"><div class="onb-card"><div class="dots" id="dots">${[0,1,2,3,4].map(() => "<i></i>").join("")}</div><div id="obstep"></div></div></div>`);
+    $("#onb").classList.add("enter");
+  }
+  const dotIdx = Math.min(OB.step - 1, 4);
+  $("#dots").style.visibility = step === "welcome" ? "hidden" : "visible";
+  document.querySelectorAll("#dots i").forEach((d, i) => d.classList.toggle("on", i <= dotIdx));
+  const el = $("#obstep"); el.innerHTML = body; el.firstElementChild.classList.add(dir > 0 ? "enter-r" : "enter-l");
+}
+const obGo = (d) => { OB.step += d; obRender(d); };
+function obWelcome() {
+  return `<div class="center stagger"><div class="hero-mark">H</div>
+    <h1 style="font-size:34px">Welcome to HELM</h1>
+    <p class="sub" style="font-size:16px;max-width:460px;margin:0 auto 26px">HELM quietly learns how you work, finds the small things that eat your time, and sets up automations for you. You stay in control of every step.</p>
+    <div><button class="primary big" onclick="obGo(1)">Get started</button></div>
+    <p class="faint" style="margin-top:18px">Takes about a minute · Everything stays on your Mac unless you approve it</p></div>`;
+}
+function obRole() {
+  return `<div class="stagger"><h1>What will you use HELM for?</h1><p class="sub">This helps HELM suggest things that fit your work.</p>
+    <div class="choices">${S.roles.map(r => `<button class="choice ${OB.role === r.key ? "sel" : ""}" onclick="OB.role='${r.key}';obRefreshRole()"><span class="ic">${r.icon}</span>${esc(r.label)}</button>`).join("")}</div>
+    <input type="text" id="detail" placeholder="Anything specific? e.g. “high-school chemistry”, “I run a bakery”" value="${esc(OB.detail)}" oninput="OB.detail=this.value">
+    <div class="row" style="margin-top:22px"><button class="ghost" onclick="obGo(-1)">Back</button><div class="grow"></div><button class="primary" id="rnext" ${OB.role ? "" : "disabled"} onclick="obGo(1)">Continue</button></div></div>`;
+}
+function obRefreshRole() { document.querySelectorAll(".choice").forEach((b, i) => b.classList.toggle("sel", S.roles[i].key === OB.role)); $("#rnext").disabled = !OB.role; }
+function obApps() {
+  if (!OB.all) { call("list_apps").then(a => { OB.all = a; if (OB_STEPS[OB.step] === "apps") { $("#applist").innerHTML = appGrid(""); } }).catch(fail); }
+  return `<div class="stagger"><h1>Your top 3 apps</h1><p class="sub">The apps you spend the most time in. HELM pays special attention to them.</p>
+    <div class="chosen" id="chosen">${chosenHtml()}</div>
+    <input type="text" placeholder="Search your apps…" oninput="$('#applist').innerHTML = appGrid(this.value)" style="margin-top:10px">
+    <div class="apps" id="applist">${OB.all ? appGrid("") : `<div class="muted" style="grid-column:1/-1;padding:20px;text-align:center">Finding your apps…</div>`}</div>
+    <div class="row" style="margin-top:12px"><button class="ghost" onclick="obGo(-1)">Back</button><div class="grow"></div>
+      <button class="primary" id="anext" ${OB.apps.length ? "" : "disabled"} onclick="obSaveProfile()">Continue</button></div></div>`;
+}
+const chosenHtml = () => OB.apps.length ? OB.apps.map((a, i) => `<span class="pill">${i + 1}. ${esc(a)}</span>`).join("") : `<span class="faint">Pick up to three</span>`;
+function appGrid(q) {
+  const list = (OB.all || []).filter(a => a.name.toLowerCase().includes(q.toLowerCase()));
+  return list.map(a => `<button class="app ${OB.apps.includes(a.name) ? "sel" : ""}" onclick="obToggleApp(this, ${JSON.stringify(a.name).replace(/"/g, "&quot;")})">
+    ${a.icon ? `<img src="${a.icon}">` : `<span class="tile">${esc(a.name[0])}</span>`}<span>${esc(a.name)}</span></button>`).join("");
+}
+function obToggleApp(btn, name) {
+  const i = OB.apps.indexOf(name);
+  if (i >= 0) OB.apps.splice(i, 1); else if (OB.apps.length < 3) OB.apps.push(name); else { toast("Pick up to three: tap one to remove it"); return; }
+  btn.classList.toggle("sel", OB.apps.includes(name)); $("#chosen").innerHTML = chosenHtml(); $("#anext").disabled = !OB.apps.length;
+}
+async function obSaveProfile() {
+  try { await call("save_profile", {role_key: OB.role, role_detail: OB.detail, apps: OB.apps}); obGo(1); } catch (e) { fail(e); }
+}
+function obPermission() {
+  return `<div class="stagger"><h1>Can HELM take a quick look around?</h1>
+    <p class="sub">A one-time audit so HELM's first suggestions fit your Mac. It runs on your Mac in a few seconds.</p>
+    <div class="grid g2">
+      <div class="card flat"><b>HELM will look at</b><ul class="list-check" style="margin-top:8px">
+        <li>Your Mac: chip, memory, free space, macOS version</li><li>Which apps are installed</li>
+        <li>Downloads, Desktop and Documents: how many files, what types, how old, clutter and duplicates</li></ul></div>
+      <div class="card flat"><b>HELM won't</b><ul class="list-check list-x" style="margin-top:8px">
+        <li>Open or read any file</li><li>Store file names</li><li>Send any of this anywhere</li></ul></div>
+    </div>
+    <div class="row" style="margin-top:22px"><button class="ghost" onclick="obGo(-1)">Back</button><div class="grow"></div>
+      <button onclick="obSkipAudit()">Skip for now</button><button class="primary" onclick="obRunAudit()">Allow &amp; run audit</button></div></div>`;
+}
+async function obRunAudit() {
+  obGo(1);
+  try { const [a] = await Promise.all([call("run_audit"), new Promise(r => setTimeout(r, 1400))]); OB.audit = a; obGo(1); }
+  catch (e) { fail(e); OB.step = 3; obRender(-1); }
+}
+function obAuditing() {
+  return `<div class="center stagger"><div class="scan"></div><h1>Taking a look…</h1><p class="sub">Reading your Mac and counting files. Nothing is opened or sent anywhere.</p></div>`;
+}
+function obResults() {
+  const a = OB.audit, m = a.mac;
+  const fold = Object.entries(a.folders).map(([name, f]) => f.available === false
+    ? `<div class="kv"><span>${name}</span><span class="faint">no access yet</span></div>`
+    : `<div class="kv" style="display:block"><b>${name}</b><div class="muted" style="font-size:13px">${f.files} files · ${f.loose} loose · ${f.old} untouched for 90+ days</div></div>`).join("");
+  const notes = [];
+  const dl = a.folders.Downloads || {};
+  if (dl.installers >= 3) notes.push(`${dl.installers} leftover installers in Downloads`);
+  const ds = a.folders.Desktop || {};
+  if ((ds.screenshots || 0) >= 5) notes.push(`${ds.screenshots} screenshots on your Desktop`);
+  if ((dl.duplicates || 0) >= 5) notes.push(`${dl.duplicates} likely duplicate downloads`);
+  if (m.free_disk_gb != null && m.free_disk_gb < 5) notes.push(`only ${m.free_disk_gb} GB free, so HELM will keep suggestions light`);
+  return `<div class="stagger"><h1>Here's what HELM found</h1><p class="sub">Does this look right?</p>
+    <div class="audit-grid">
+      <div class="card flat"><b>Your Mac</b>
+        <div class="kv"><span>Chip</span><span>${esc(m.chip)}</span></div><div class="kv"><span>Memory</span><span>${m.ram_gb} GB</span></div>
+        <div class="kv"><span>Free space</span><span>${m.free_disk_gb} GB</span></div><div class="kv"><span>macOS</span><span>${esc(m.macos)}</span></div>
+        <div class="kv"><span>Apps installed</span><span>${m.apps}</span></div><div class="kv"><span>Browser</span><span>${esc(m.browser || "–")}</span></div></div>
+      <div class="card flat"><b>You</b>
+        <div class="kv"><span>Using HELM for</span><span>${esc((S.roles.find(r => r.key === OB.role) || {}).label || "")}</span></div>
+        <div class="kv"><span>Top apps</span><span>${esc(OB.apps.join(", "))}</span></div>
+        <div style="margin-top:12px"><b>Your folders</b>${fold}</div></div>
+    </div>
+    ${notes.length ? `<div class="card flat"><b>First things HELM noticed</b><ul class="plan">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      ${a.first_recs ? `<p class="faint" style="margin:8px 0 0">${a.first_recs} suggestion(s) are waiting on your dashboard.</p>` : ""}</div>` : ""}
+    <div class="row stickybar"><button class="ghost" onclick="OB.step=1;obRender(-1)">Not quite, go back</button><div class="grow"></div>
+      <button class="primary big" onclick="obAfterAudit()">Looks right</button></div></div>`;
+}
+async function obSkipAudit() { await obAfterAudit(); }
+/* last step: connect Claude (each person uses their own Anthropic API key) */
+async function obAfterAudit() { if (S.claude && S.claude.connected) return obFinish(); OB.step = OB_STEPS.indexOf("claude"); obRender(1); }
+function obClaude() {
+  return `<div class="stagger"><h1>Connect Claude</h1>
+    <p class="sub">HELM uses Claude to design automations for your Mac and to suggest new ideas. You bring your own Anthropic API key: you pay Anthropic directly for what you use (usually cents per design).</p>
+    <div class="card flat"><ol class="plan" style="margin:0 0 12px 18px;padding:0">
+      <li>Open <a href="#" onclick="call('open_url',{which:'anthropic_keys'});return false">console.anthropic.com → API keys</a> and sign in.</li>
+      <li>Click <b>Create key</b>, then copy it.</li><li>Paste it here.</li></ol>
+      <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+      <p class="faint" style="margin:8px 0 0">Saved only on this Mac (in ~/helm/.env, readable by you alone). HELM never shows it again and never sends it anywhere but Anthropic.</p></div>
+    <div class="row" style="margin-top:22px"><button class="ghost" onclick="obFinish()">Skip: use HELM without Claude</button><div class="grow"></div>
+      <button class="primary" id="keybtn" onclick="saveKey(true)">Connect</button></div>
+    <p class="faint" style="margin-top:10px">Without Claude, HELM still watches, spots habits and suggests fixes on your Mac. You can connect later in Privacy &amp; settings.</p></div>`;
+}
+async function saveKey(onboarding) {
+  const inp = $("#apikey"), btn = $("#keybtn"), key = inp.value.trim(); if (!key) return;
+  btn.disabled = true; btn.textContent = "Checking…";
+  try { await call("claude_save_key", {key}); inp.value = ""; toast("Claude is connected."); await refresh(); if (onboarding) obFinish(); else renderView(); }
+  catch (e) { fail(e); btn.disabled = false; btn.textContent = "Connect"; }
+}
+async function removeKey() { if (await confirmSheet("Disconnect Claude?", "HELM deletes the key from this Mac. Your automations keep working; designing new ones needs Claude.", "Disconnect", true)) { await call("claude_remove_key"); await refresh(); renderView(); toast("Disconnected."); } }
+async function obFinish() { await call("finish_onboarding"); await refresh(); route = "home"; renderShell(true); }
+
+/* ======================= shell ======================= */
+const NAV = [["home","Home","⌂"],["recs","Recommendations","✦"],["autos","My automations","⚙"],["activity","Activity","◷"],["memory","Memory","◎"],["settings","Privacy & settings","☰"]];
+function renderShell(first = false) {
+  const st = S.status.state;
+  const html = `<div id="shell"><aside>
+      <div class="head"><div class="logo">H</div><div class="brand">HELM</div></div>
+      ${NAV.map(([k, l, ic]) => `<button class="nav ${route === k ? "on" : ""}" onclick="go('${k}')"><span style="width:16px;text-align:center">${ic}</span>${l}
+        ${k === "recs" && S.counts.recs ? `<span class="badge">${S.counts.recs}</span>` : ""}</button>`).join("")}
+      <div class="foot"><span class="statusdot ${st}"></span> <span id="footstatus">${statusWord()}</span><br><span class="faint">${esc(S.hotkey_pretty)} pauses</span></div>
+    </aside><main><div class="view" id="view"></div></main></div>`;
+  if (first || !$("#shell")) {
+    swapRoot(html).then(renderView); return;
+  } else { $("aside").outerHTML = new DOMParser().parseFromString(html, "text/html").querySelector("aside").outerHTML; }
+  renderView();
+}
+const statusWord = () => ({watching: "Watching", paused: "Paused", off: "Not watching"})[S.status.state];
+async function go(r) { route = r; await refresh(); renderShell(); }
+async function renderView() {
+  const v = $("#view");
+  try {
+    const html = await ({home: vHome, recs: vRecs, autos: vAutos, activity: vActivity, memory: vMemory, settings: vSettings})[route]();
+    swap(v, `<div class="stagger">${html}</div>`);
+  } catch (e) { swap(v, `<div class="empty">${esc(e.message)}</div>`); }
+}
+
+/* ---------- home ---------- */
+function ringSvg(frac) {
+  const r = 64, c = 2 * Math.PI * r;
+  return `<svg width="150" height="150"><circle cx="75" cy="75" r="${r}" stroke="var(--peach)" stroke-width="12" fill="none"/>
+    <circle id="ringarc" cx="75" cy="75" r="${r}" stroke="var(--orange)" stroke-width="12" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"/></svg>`;
+}
+function sessionCard() {
+  const s = S.status;
+  if (s.state === "off") {
+    return `<div class="card"><div class="row" style="align-items:flex-start;gap:20px">
+      <div class="grow"><span class="pill">Learn how you work</span><h2 style="margin-top:10px">Let HELM watch for a few minutes</h2>
+        <p class="muted" style="margin:0 0 16px">Work like you normally do; no special actions needed. Breaks are fine: only active minutes count. HELM only notes which apps and sites you use, never what you type or see.</p>
+        <div class="row wrap"><button class="primary big" onclick="startSession(${S.session_minutes})">Start ${S.session_minutes}-minute first look</button>
+          <button class="big" onclick="startSession(${S.quick_minutes})">Quick test (${S.quick_minutes} min)</button></div></div></div>
+      ${s.last_session ? `<div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+        <div class="grow muted">Last session finished ${ago(s.last_session.ended_at)}. Want deeper, personalized ideas?</div>
+        <button onclick="consultFlow()">Get personalized recommendations</button></div>` : ""}</div>`;
+  }
+  const tgt = s.target_s || 1, done = Math.min(1, (s.active_s || 0) / tgt);
+  const paused = s.state === "paused";
+  const why = paused ? ({never_watch: `Paused automatically: ${s.blocked_by || "private"}`, interrupted: "Paused: HELM was closed", hotkey: "Paused by hotkey", user: "Paused by you"})[s.pause_reason] : "Work normally. HELM is learning.";
+  return `<div class="card session-card"><div class="ring">${ringSvg(done)}<div class="center"><div><div class="big" id="ringtime">${fmtMin(s.remaining_s)}</div><div class="faint">active left</div></div></div></div>
+    <div><span class="pill ${paused ? "grey" : ""}" id="sesspill">${paused ? "Paused" : "Watching"}</span><h2 style="margin-top:10px" id="sesswhy">${esc(why)}</h2>
+      <p class="muted" style="margin:0 0 14px">Only active minutes count, so take breaks whenever you like. When it's done, HELM shows what it found.</p>
+      <div class="row">${paused ? `<button class="primary" onclick="sessCmd('resume')">Resume</button>` : `<button onclick="sessCmd('pause')">Pause</button>`}
+        <button class="ghost" onclick="stopSession()">Stop session</button></div></div></div>`;
+}
+async function vHome() {
+  const recs = (await call("list_recs")).slice(0, 3);
+  const hour = new Date().getHours(), greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return `<div><h1>${greet}</h1><p class="sub">${esc(S.profile ? S.profile.role : "")}</p></div>
+    <div id="sesscard">${sessionCard()}</div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><div class="faint">Time saved</div><div class="stat">${esc(S.saved.total)}</div><div class="muted">${esc(S.saved.week)} this week</div></div>
+      <div class="card" style="cursor:pointer" onclick="go('recs')"><div class="faint">Waiting for you</div><div class="stat">${S.counts.recs}</div><div class="muted">recommendations</div></div>
+      <div class="card" style="cursor:pointer" onclick="go('autos')"><div class="faint">Running</div><div class="stat">${S.counts.automations}</div><div class="muted">automations</div></div>
+    </div>
+    <div class="row" style="margin:26px 0 10px"><h2 style="margin:0">Top recommendations</h2><div class="grow"></div><button class="ghost" onclick="go('recs')">See all →</button></div>
+    ${recs.length ? recs.map(recCard).join("") : `<div class="empty">No recommendations yet. Run a session and HELM will suggest some.</div>`}
+    <div class="card flat" style="margin-top:18px"><div class="row"><div class="grow"><b>Have something specific in mind?</b><div class="muted">Describe it in your own words and HELM builds it for your Mac.</div></div>
+      <button onclick="buildNew()">Build something new</button></div></div>`;
+}
+async function startSession(m) { try { await call("start_session", {minutes: m}); await refresh(); renderShell(); toast("HELM is watching. Work like you normally do."); } catch (e) { fail(e); } }
+async function sessCmd(c) { try { await call(c); await refresh(); $("#sesscard") && ($("#sesscard").innerHTML = sessionCard()); renderAsideStatus(); } catch (e) { fail(e); } }
+async function stopSession() { if (await confirmSheet("Stop this session?", "What HELM has seen so far is kept; you can start a new session anytime.", "Stop")) { await call("stop"); await refresh(); renderShell(); } }
+function renderAsideStatus() { const d = document.querySelector(".statusdot"); if (d) { d.className = "statusdot " + S.status.state; $("#footstatus").textContent = statusWord(); } }
+
+/* ---------- recommendations ---------- */
+function recCard(r) {
+  const src = r.live ? `<span class="pill">Spotted while you worked</span>` : r.from_audit ? `<span class="pill grey">From your audit</span>` : r.observed ? `<span class="pill">From your session</span>` : `<span class="pill grey">Idea for you</span>`;
+  return `<div class="card rec" style="margin-bottom:12px"><div>
+      <div class="row" style="gap:8px">${src}${r.leaves_mac ? `<span class="pill grey">uses a cloud service</span>` : ""}</div>
+      <h2 style="margin:10px 0 2px">${esc(r.title)}</h2><div class="why">${esc(r.why)}</div>
+      <div class="meta"><span class="faint">~${r.minutes_per_week ?? "?"} min/week saved</span><span class="faint">· ${r.setup_minutes ?? "?"} min to set up</span><span class="faint">· ${esc(r.cost || "free")}</span>
+        ${r.technique ? `<span class="faint">· ${esc(r.technique)}</span>` : ""}</div></div>
+    <div class="actions">${r.status === "pending" || r.status === "shown"
+      ? `<button class="primary" onclick="setupRec(${r.id})">Set it up</button><button onclick="decide(${r.id},'denied',true)">Not useful</button><button class="ghost" onclick="decide(${r.id},'denied',false)">Not for me</button>`
+      : `<span class="pill ${r.status === "approved" ? "green" : "grey"}">${r.status}</span>`}</div></div>`;
+}
+async function vRecs() {
+  const recs = await call("list_recs", {include_decided: true});
+  const open = recs.filter(r => r.status === "pending" || r.status === "shown"), done = recs.filter(r => !open.includes(r));
+  return `<div class="row"><div class="grow"><h1>Recommendations</h1><p class="sub">Ideas based on how you actually work. Nothing happens until you say so.</p></div>
+      ${S.status.last_session ? `<button onclick="consultFlow()">Get personalized recommendations</button>` : ""}</div>
+    ${open.length ? open.map(recCard).join("") : `<div class="empty">You're all caught up.</div>`}
+    ${done.length ? `<h2 style="margin-top:26px">Decided</h2>${done.slice(0, 10).map(recCard).join("")}` : ""}`;
+}
+async function decide(id, d, nu) { try { await call("decide", {rec_id: id, decision: d, not_useful: nu}); toast(nu ? "Got it. HELM will remember that." : "Noted."); await refresh(); renderShell(); } catch (e) { fail(e); } }
+async function consultFlow() {
+  try {
+    openSheet(`<div><h2>Personalized recommendations</h2><p class="muted">Preparing…</p></div>`);
+    const p = await call("consult_preview");
+    setSheet(`<div><h2>Get personalized recommendations</h2><p class="muted">HELM asks ${esc(p.model)} for current, specific ideas based on your last session. This is exactly what's sent: your profile and a summary of counts and minutes. No window titles, file names or URLs.</p>
+      <details><summary class="muted">See exactly what's sent</summary><pre>${esc(p.payload)}</pre></details>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" onclick="closeSheet()">Not now</button><button class="primary" onclick="consultSend()">Send</button></div></div>`);
+  } catch (e) { closeSheet(); fail(e); }
+}
+async function consultSend() {
+  setSheet(`<div class="center"><div class="scan" style="width:80px;height:80px"></div><h2>Researching ideas for you…</h2><p class="muted">Usually 1–3 minutes. You can close this; HELM will let you know.</p>
+    <button class="ghost" onclick="closeSheet()">Close</button></div>`);
+  try { const r = await call("consult_send"); closeSheet(); toast(`${r.added} new recommendation(s)`); go("recs"); }
+  catch (e) { setSheet(`<div><h2>Couldn't get recommendations</h2><p class="bad">${esc(e.message)}</p><div class="row" style="justify-content:flex-end"><button onclick="closeSheet()">Close</button></div></div>`); }
+}
+
+/* ---------- set it up (sheet) ---------- */
+let SETUP = null;
+async function setupRec(id) { openSheet(`<div><p class="muted">Opening…</p></div>`, false); try { await call("setup_open", {rec_id: id}); } catch (e) { closeSheet(); fail(e); } }
+async function buildNew() {
+  openSheet(`<div><h2>Build something new</h2><p class="muted">Describe what you'd like automated. HELM designs it around your Mac, and you review it before anything happens.</p>
+    <textarea id="req" rows="3" placeholder="e.g. Every morning, open my class slides and the grading spreadsheet"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" onclick="closeSheet()">Cancel</button><button class="primary" onclick="buildGo()">Continue</button></div></div>`);
+  setTimeout(() => $("#req") && $("#req").focus(), 300);
+}
+async function buildGo() { const t = $("#req").value.trim(); if (!t) return; sheetClosable = false; try { await call("setup_open", {request_text: t}); } catch (e) { fail(e); } }
+const sa = (action, data = {}) => call("setup_action", {action, data}).catch(fail);
+const stIcon = st => ({done: "✓", failed: "✕"}[st] || "");
+const stages = s => `<ol class="stages">${s.stages.map(x => `<li class="${x.state}"><span class="sdot">${stIcon(x.state)}</span>${esc(x.label)}</li>`).join("")}</ol>`;
+const trig = t => ({file_appears: "Runs automatically whenever a matching file appears", daily: "Runs every day", manual: "Runs when you click Run"})[t] || "";
+const SETUP_SCREENS = {
+  confirm: s => `<div><span class="pill">Approved</span><h1 style="margin-top:12px">${esc(s.title)}</h1>
+    <p class="muted">HELM will design this around your Mac: your apps, folders and habits. You'll see exactly what it will do before anything is installed.</p>
+    ${s.why ? `<div class="card flat" style="border-left:3px solid var(--orange)">${esc(s.why)}</div>` : ""}
+    <details style="margin-top:12px"><summary class="muted">See exactly what's sent to ${esc(s.model)}</summary><pre>${esc(s.payload)}</pre></details>
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('build')">Build it for my Mac</button></div></div>`,
+  building: s => `<div><h1>Building “${esc(s.title)}”</h1><p class="muted">Everything HELM and Claude are doing, live.</p>
+    <div class="livegrid"><div class="card flat">${stages(s)}</div><div id="livepanel">${livePanelHtml()}</div></div></div>`,
+  inputs: s => `<div><h1>One quick detail</h1><p class="muted">HELM couldn't know this from what it observed.</p>
+    <div class="livegrid"><div class="card flat">${stages(s)}</div><div id="livepanel">${livePanelHtml()}</div></div>
+    <div id="f">${s.inputs.map(i => `<p style="margin:14px 0 6px"><b>${esc(i.question)}</b></p><input type="text" name="${esc(i.key)}" value="${esc(i.default)}">`).join("")}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" onclick="setupClose()">Cancel</button><button class="primary" onclick="setupInputs()">Continue</button></div></div>`,
+  preview: s => `<div><h1>${esc(s.title)}</h1><p class="muted">${esc(trig(s.trigger))}. Here's exactly what HELM will do:</p>
+    ${s.why ? `<div class="card flat" style="border-left:3px solid var(--orange)"><b>Why this fits you:</b> ${esc(s.why)}</div>` : ""}
+    <div class="card flat" style="margin-top:10px"><ul class="plan">${s.plan.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${s.warnings && s.warnings.length ? `<div class="warn"><b>Heads-up</b><ul class="plan">${s.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+    ${(s.scripts || []).map((sc, i) => `<div class="card flat" style="margin-top:10px"><div class="row"><b class="grow">${sc.interactive ? "In Terminal, with you" : "Code HELM wrote"}: ${esc(sc.purpose)}</b><span class="pill grey">${esc(sc.language)}</span></div>
+      <div class="chips" style="margin-top:8px">${sc.writes.map(w => `<span class="chip" style="padding-right:11px">✎ ${esc(w)}</span>`).join("") || `<span class="chip" style="padding-right:11px">read-only</span>`}
+        <span class="chip" style="padding-right:11px">${sc.network ? "🌐 internet" + (sc.network_why ? ": " + esc(sc.network_why) : "") : "no internet"}</span>
+        ${sc.programs.map(p => `<span class="chip" style="padding-right:11px">▸ ${esc(p)}</span>`).join("")}</div>
+      <details style="margin-top:8px"><summary class="muted">See the code</summary><pre>${esc(sc.code)}</pre>${sc.undo_code ? `<div class="faint" style="margin-top:6px">How it's undone:</div><pre>${esc(sc.undo_code)}</pre>` : ""}</details>
+      ${(s.dry_runs || []).filter(d => d.purpose === sc.purpose).map(d => `<details ${d.ok ? "" : "open"}><summary class="muted">Dry run ${d.ok ? "✓" : "⚠"} (what it would do; nothing was changed)</summary><pre>${esc(d.output || "(no output)")}</pre></details>`).join("")}
+    </div>`).join("")}
+    ${(s.scripts || []).length ? `<p class="faint">Scripts run inside a macOS sandbox: they can only write where shown. HELM snapshots your files first, so <b>Undo</b> restores everything.</p>` : ""}
+    ${s.system_changes && s.system_changes.length ? `<div class="sys"><b>System change</b><ul class="plan">${s.system_changes.map(w => `<li>${esc(w)}</li>`).join("")}</ul><label><input type="checkbox" id="sys"> Allow ${s.system_changes.length > 1 ? "these changes" : "this change"}</label></div>` : ""}
+    ${s.error ? `<p class="bad">${esc(s.error)}</p>` : ""}
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('install',{allow_system:!!($('#sys')&&$('#sys').checked)})">${s.trigger === "once" ? "Set it up now" : "Set it up"}</button></div></div>`,
+  running: s => `<div><h1>Setting up “${esc(s.title)}”</h1><p class="muted">HELM does the steps it can, checks each one really worked, and stops when it needs you.</p>
+    <ol class="stages" style="margin-top:12px">${s.steps.map((x, i) => `<li class="${x.state === "done" ? "done" : (x.state === "failed" || x.state === "trouble") ? "failed" : (x.state === "running" || x.state === "checking") ? "active" : ""}" style="align-items:flex-start">
+      <span class="sdot">${x.state === "done" ? "✓" : (x.state === "failed" || x.state === "trouble") ? "!" : x.state === "skipped" ? "–" : ""}</span>
+      <div class="grow"><div>${esc(x.label)}${x.state === "checking" ? " <span class=\"faint\">checking…</span>" : ""}</div>
+        ${x.state === "waiting" ? `<div class="card flat" style="margin-top:8px">${x.kind === "run_in_terminal"
+          ? `<b>Your turn, in Terminal.</b> <span class="muted">Follow the prompts there (sign in, approve), then come back.</span>`
+          : `<b>Your turn.</b>`}
+          ${s.check_failed ? `<p class="bad" style="margin:8px 0 0">HELM checked and it doesn't look finished yet.</p>` : ""}
+          <div class="row" style="margin-top:10px"><button class="primary" onclick="sa('step_done',{index:${i}})">I've done it</button>
+            ${x.kind === "run_in_terminal" ? `<button onclick="sa('terminal_again',{index:${i}})">Open Terminal again</button>` : ""}
+            <button class="ghost" onclick="sa('step_skip',{index:${i}})">Skip</button></div></div>` : ""}
+        ${x.state === "trouble" ? `<div class="warn" style="margin-top:8px">${!x.diagnosis
+          ? `<div class="row"><span class="statusdot watching"></span><b>HELM noticed a problem and is working out why…</b></div>
+             <div class="faint" style="margin-top:4px">${esc((x.reasons || []).join("; "))}</div>`
+          : `<b>It didn't actually work.</b> ${esc(x.diagnosis.explanation)}
+             ${x.diagnosis.has_fix ? `<div style="margin-top:8px"><b>Proposed fix:</b> ${esc(x.diagnosis.fix_summary)}
+               ${x.diagnosis.adds_writes.length ? `<div class="chips" style="margin-top:6px">${x.diagnosis.adds_writes.map(w => `<span class="chip" style="padding-right:11px">+ ✎ ${esc(w.startsWith("/") ? w : "~/" + w)}</span>`).join("")}</div>` : ""}
+               ${x.diagnosis.adds_network ? `<div class="chips" style="margin-top:6px"><span class="chip" style="padding-right:11px">+ 🌐 internet</span></div>` : ""}
+               ${x.diagnosis.new_code ? `<details style="margin-top:6px"><summary class="faint">See the revised code</summary><pre>${esc(x.diagnosis.new_code)}</pre></details>` : ""}</div>` : ""}
+             <div class="row wrap" style="margin-top:10px">
+               ${x.diagnosis.has_fix ? `<button class="primary" onclick="sa('apply_fix',{index:${i}})">Apply fix &amp; retry</button>` : ""}
+               <button onclick="sa('terminal_instead',{index:${i}})">Run it in Terminal myself</button>
+               <button class="ghost" onclick="sa('step_skip',{index:${i}})">Skip</button>
+               <button class="ghost" onclick="undoAll()">Undo everything</button></div>
+             <div class="faint" style="margin-top:6px">${x.diagnosis.source === "claude" ? "Diagnosed by Claude" : "Diagnosed by HELM from what the sandbox blocked"}${x.diagnosis.attempts ? ` · fix attempt ${x.diagnosis.attempts} of 3` : ""}. Nothing changes without your OK; the failed attempt is rolled back first.</div>`}</div>` : ""}
+        ${x.note ? `<div class="faint" style="margin-top:4px">${esc(x.note)}</div>` : ""}
+        ${x.state === "failed" ? `<div class="row" style="margin-top:8px"><button class="primary" onclick="sa('step_retry',{index:${i}})">Retry this step</button><button onclick="sa('step_skip',{index:${i}})">Skip</button><button class="ghost" onclick="undoAll()">Undo everything</button></div>` : ""}
+        ${x.output && x.state !== "todo" ? `<details ${x.state === "failed" ? "open" : ""}><summary class="faint">Output</summary><pre>${esc(x.output)}</pre></details>` : ""}
+      </div></li>`).join("")}</ol>
+    <div id="livepanel" style="margin-top:12px">${livePanelHtml()}</div></div>`,
+  done: s => `<div><div class="bigcheck">✓</div><h1>“${esc(s.title)}” is live</h1>
+    <p class="muted">${esc(trig(s.trigger))}${s.trigger !== "manual" ? " while HELM is open" : ""}. It's in <b>My automations</b>, and you'll get a notification each time it runs.</p>
+    <div class="card flat"><ul class="plan">${(s.summary || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${s.note ? `<p class="faint">${esc(s.note)}</p>` : ""}
+    ${s.trigger === "once" ? "" : `<button class="primary big" style="width:100%;margin-top:16px" onclick="sa('try')">Try it out</button>`}
+    <div class="row" style="margin-top:10px"><button onclick="undoAll()">Undo everything it did</button><div class="grow"></div><button class="ghost" onclick="setupClose()">Done</button></div></div>`,
+  trying: s => `<div><h1>Try it now</h1><p class="muted">${esc(s.try_hint)}</p><div class="card flat"><div class="row"><span class="statusdot watching"></span><span>Watching for it… (the folders are open in Finder)</span></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" onclick="setupClose()">Close</button></div></div>`,
+  tried: s => `<div><div class="bigcheck">${s.tried_ok ? "✓" : "!"}</div><h1>${s.tried_ok ? "It works" : "That didn't work"}</h1>
+    <p class="muted">${esc(s.tried_text)}${s.saved ? ` Saved you ${esc(s.saved)}, added to your total.` : ""}</p>
+    <div class="row" style="margin-top:16px"><button onclick="undoAll()">Undo everything it did</button><div class="grow"></div><button class="primary" onclick="setupClose()">Done</button></div></div>`,
+  undone: s => `<div><div class="bigcheck">↺</div><h1>Undone</h1><p class="muted">${esc(s.tried_text)}</p>
+    ${s.problems && s.problems.length ? `<details open><summary class="faint">Couldn't undo automatically</summary><pre>${esc(s.problems.join("\n"))}</pre></details>` : ""}
+    <div class="row" style="justify-content:flex-end"><button class="primary" onclick="setupClose()">Close</button></div></div>`,
+  error: s => `<div><div class="bigcheck" style="background:var(--peach);color:var(--orange-dark)">!</div>
+    <h1>${esc(s.error_title || "Couldn't finish setting this up")}</h1>
+    <p class="muted">${esc(s.error)}</p>
+    <div class="card flat">${stages(s)}</div>
+    ${s.error_detail ? `<details style="margin-top:10px"><summary class="faint">Technical details</summary><pre>${esc(s.error_detail)}</pre></details>` : ""}
+    <div class="row" style="margin-top:16px"><button class="ghost" onclick="setupClose()">Close</button><div class="grow"></div>
+      ${s.can_retry ? `<button class="primary" onclick="sa('retry')">Try again</button>` : ""}</div></div>`,
+};
+on("setup", s => {
+  if (s.screen === "confirm") liveReset();
+  if (s.screen === "running" && (!SETUP || SETUP.screen !== "running")) { LIVE.checks = []; LIVE.think = ""; LIVE.searches = []; LIVE.design = null; LIVE.phaseText = "Setting it up"; }
+  $("#sheet").classList.add("wide");
+  const prev = SETUP && SETUP.screen; SETUP = s;
+  const html = (SETUP_SCREENS[s.screen] || SETUP_SCREENS.error)(s);
+  if (!$("#sheet").classList.contains("on")) openSheet(html, false);
+  else if (prev === s.screen && s.screen === "building") { $("#sheet").innerHTML = html; }   // smooth in-place stage ticks
+  else setSheet(html);
+});
+function undoAll() { sa("undo"); }   // one click: everything it did is reversed
+function setupInputs() { const a = {}; document.querySelectorAll("#f input").forEach(i => a[i.name] = i.value); sa("inputs", {answers: a}); }
+async function setupClose() { await sa("close"); SETUP = null; closeSheet(); await refresh(); renderShell(); }
+
+/* ---------- automations ---------- */
+async function vAutos() {
+  const {automations, proposals} = await call("list_automations");
+  const trigTxt = t => ({file_appears: "When a file appears", daily: "Daily", manual: "When you click Run"})[t];
+  return `<h1>My automations</h1><p class="sub">Everything HELM set up for you. Each one is measured; if one starts costing you time, HELM turns it off and tells you.</p>
+    ${proposals.map(p => `<div class="warn">💡 ${esc(p.description)}</div>`).join("")}
+    ${automations.length ? automations.map(a => `<div class="card" style="margin-bottom:12px"><div class="row">
+        <span class="statusdot ${a.status === "active" ? "watching" : ""}"></span>
+        <div class="grow"><b>${esc(a.title)}</b> <span class="faint">v${a.version}</span><div class="muted">${trigTxt(a.trigger)} · ${a.runs} run(s) · saved ${esc(a.saved)} · last run ${ago(a.last_run)}</div>
+          ${a.reason && a.status !== "active" ? `<div class="faint">${esc(a.reason)}</div>` : ""}</div>
+        ${a.status === "active" ? `<button onclick="autoAct(${a.id},'run')">Run now</button><button class="ghost" onclick="autoAct(${a.id},'off')">Turn off</button>`
+          : `<span class="pill grey">${esc(a.status)}</span><button onclick="autoAct(${a.id},'reenable')">Turn back on</button>`}
+        <button class="ghost" onclick="undoAllAuto(${a.id})">Undo everything</button></div></div>`).join("")
+      : `<div class="empty">No automations yet. Set one up from your recommendations.</div>`}`;
+}
+async function autoAct(id, action) { try { const r = await call("automation_action", {automation_id: id, action}); toast(r.message); renderView(); } catch (e) { fail(e); } }
+async function undoAllAuto(id) { if (await confirmSheet("Undo everything it did?", "HELM restores the files it changed, removes what it created, runs its undo steps, moves files back, and turns it off.", "Undo everything")) autoAct(id, "undo_all"); }
+async function undoMoves(id) { if (await confirmSheet("Move files back?", "HELM moves every file this automation moved back where it was, skipping any whose old spot is now taken.", "Move back")) autoAct(id, "undo_moves"); }
+
+/* ---------- activity ---------- */
+async function vActivity(sid) {
+  const a = await call("activity", sid ? {session_id: sid} : {});
+  if (!a.summary) return `<h1>Activity</h1><div class="empty">No sessions yet.</div>`;
+  const s = a.summary, max = Math.max(1, ...s.apps.map(x => x.active_minutes));
+  return `<div class="row"><div class="grow"><h1>Activity</h1><p class="sub">Exactly what HELM saw. Raw details stay on your Mac and are deleted after 24 hours.</p></div>
+      <select onchange="loadActivity(this.value)" style="font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)">${a.sessions.map(x => `<option value="${x.id}" ${x.id === a.session_id ? "selected" : ""}>Session ${x.id} · ${new Date(x.started_at * 1000).toLocaleString()}</option>`).join("")}</select></div>
+    <div class="grid g3"><div class="card"><div class="faint">Active</div><div class="stat">${s.session.active_minutes}m</div></div>
+      <div class="card"><div class="faint">App switches</div><div class="stat">${s.app_switches}</div></div><div class="card"><div class="faint">Clicks</div><div class="stat">${s.total_clicks ?? 0}</div></div></div>
+    <div class="card" style="margin-top:14px"><b>Where your time went</b>${s.apps.map(x => `<div style="margin-top:10px"><div class="row"><span class="grow">${esc(x.app)} <span class="faint">${esc(x.category || "")}</span></span><span class="muted">${x.active_minutes}m</span></div><div class="bar"><i style="width:${100 * x.active_minutes / max}%"></i></div></div>`).join("")}</div>
+    ${a.patterns.length ? `<div class="card" style="margin-top:14px"><b>Things you repeated</b><ul class="plan">${a.patterns.map(p => `<li>${esc(p.what)} <span class="faint">(${p.times_this_session}×)</span></li>`).join("")}</ul></div>` : ""}
+    <details style="margin-top:14px"><summary class="muted">Raw events</summary><div class="timeline">${esc(a.timeline.join("\n")) || "(deleted after 24 hours)"}</div></details>`;
+}
+async function loadActivity(id) { const html = await vActivity(+id); swap($("#view"), `<div class="stagger">${html}</div>`); }
+
+/* ---------- memory ---------- */
+async function vMemory() {
+  const m = await call("memory_list");
+  return `<div class="row"><div class="grow"><h1>Memory</h1><p class="sub">What HELM has learned about you from your decisions and how your automations went. Stored on your Mac.</p></div>
+      <button class="ghost" onclick="forget()">Forget everything</button></div>
+    <div class="card"><b>Learned</b>${m.learned.length ? `<ul class="plan">${m.learned.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">Nothing yet. HELM learns as you approve, decline and use automations.</p>`}</div>
+    <div class="card flat" style="margin-top:14px"><b>From your history</b>${m.facts.length ? `<ul class="plan">${m.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">No decisions yet.</p>`}</div>`;
+}
+async function forget() { if (await confirmSheet("Forget everything HELM learned?", "Your recommendations and automations stay; HELM's learned memory is wiped.", "Forget", true)) { await call("memory_forget"); renderView(); toast("Forgotten."); } }
+
+/* ---------- settings ---------- */
+async function vSettings() {
+  const p = await call("privacy");
+  const chips = (kind, arr) => `<div class="chips">${arr.map(v => `<span class="chip">${esc(v)}<button onclick="nw('remove','${kind}',${JSON.stringify(v).replace(/"/g, "&quot;")})">✕</button></span>`).join("") || `<span class="faint">None added</span>`}</div>`;
+  const perm = (k, l) => `<div class="kv"><span>${l}</span><span>${p.permissions[k] === true ? `<span class="ok">Granted</span>`
+    : p.permissions[k] === false ? `<button class="ghost" style="padding:2px 8px" onclick="grant('${k}')">Grant…</button>` : "–"}</span></div>`;
+  return `<h1>Privacy &amp; settings</h1><p class="sub">You're in control of what HELM sees and keeps.</p>
+    <div class="card"><b>Never watch</b><p class="muted" style="margin:4px 0 12px">HELM pauses automatically in these, plus password managers, messages, email, banking and health sites (built in).</p>
+      <div class="grid g2"><div><div class="faint" style="margin-bottom:6px">Apps</div>${chips("app", p.yours.apps)}</div><div><div class="faint" style="margin-bottom:6px">Websites</div>${chips("domain", p.yours.domains)}</div></div>
+      <div class="row" style="margin-top:12px"><input type="text" id="nwv" placeholder="App name or website (e.g. Signal, mybank.com)"><button onclick="nwAdd()">Add</button></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card flat"><b>Permissions</b>${perm("accessibility", "Window titles (Accessibility)")}${perm("files_downloads", "Downloads")}${perm("files_desktop", "Desktop")}${perm("files_documents", "Documents")}</div>
+      <div class="card flat"><b>Data</b><div class="kv"><span>Raw activity kept</span><span>${p.retention_hours} hours</span></div>
+        <div class="kv"><span>Folder names shared with Claude</span><span>${p.share_folder_names ? "Yes" : "No"}</span></div>
+        <div class="row" style="margin-top:12px"><button onclick="refreshTech()">Update HELM's ideas library</button></div></div></div>
+    <div class="card flat" style="margin-top:14px"><div class="row"><div class="grow"><b>Claude</b>
+      <div class="muted">${S.claude && S.claude.connected ? `Connected with your API key ${esc(S.claude.hint)}${S.claude.source === "shell" ? " (from your shell environment)" : ""}.` : "Not connected. HELM can't design automations or suggest new ideas until you add your Anthropic API key."}</div></div>
+      ${S.claude && S.claude.source === "file" ? `<button class="ghost" onclick="removeKey()">Disconnect</button>` : ""}</div>
+      ${S.claude && S.claude.connected ? "" : `<div class="row" style="margin-top:12px"><input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"><button class="primary" id="keybtn" onclick="saveKey(false)">Connect</button></div>
+      <p class="faint" style="margin:6px 0 0"><a href="#" onclick="call('open_url',{which:'anthropic_keys'});return false">Get a key at console.anthropic.com</a> · saved only on this Mac</p>`}</div>
+    <div class="card flat" style="margin-top:14px;border-color:#F2B8B5"><div class="row"><div class="grow"><b>Stop &amp; delete everything</b><div class="muted">Stops HELM and permanently deletes everything it recorded and learned. Files your automations moved stay where they are.</div></div>
+      <button style="color:var(--bad);border-color:#F2B8B5" onclick="purge()">Delete everything</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="ghost" onclick="redoOnboarding()">Redo the welcome setup</button></div>`;
+}
+async function grant(k) { await call("open_permission", {which: k}); toast("Turn HELM on in System Settings, then come back."); }
+async function nwAdd() { const v = $("#nwv").value.trim(); if (!v) return; const kind = v.includes(".") && !v.includes(" ") ? "domain" : "app"; await nw("add", kind, v); }
+async function nw(op, kind, value) { try { await call("never_watch", {op, kind, value}); renderView(); toast(op === "add" ? "HELM won't watch that." : "Removed."); } catch (e) { fail(e); } }
+async function purge() { if (await confirmSheet("Delete everything?", "HELM stops watching and permanently deletes every session, recommendation, automation record and memory. This can't be undone.", "Delete everything", true)) { const r = await call("purge"); toast(`Deleted (${r.removed} files).`); await refresh(); renderShell(); } }
+async function refreshTech() {
+  try { const p = await call("techniques_refresh_preview");
+    openSheet(`<div><h2>Update HELM's ideas library</h2><p class="muted">HELM asks Claude to research current techniques for your role and apps (${p.count} known today). This is exactly what's sent:</p><pre>${esc(p.payload)}</pre>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" onclick="closeSheet()">Not now</button><button class="primary" onclick="refreshTechGo()">Update</button></div></div>`);
+  } catch (e) { fail(e); }
+}
+async function refreshTechGo() { setSheet(`<div class="center"><div class="scan" style="width:80px;height:80px"></div><h2>Researching…</h2></div>`);
+  try { const r = await call("techniques_refresh"); closeSheet(); toast(`Added ${r.added.length} new idea(s).`); } catch (e) { closeSheet(); fail(e); } }
+async function redoOnboarding() { await call("reset_onboarding"); Object.assign(OB, {step: 0, role: null, detail: "", apps: []}); obRender(); }
+
+
+/* ======================= live workspace ======================= */
+let LIVE = null, LIVE_TAB = null;
+function liveReset() { LIVE = {phase: "", think: "", searches: [], design: null, checks: [], term: []}; LIVE_TAB = null; }
+liveReset();
+const KW = /\b(if|then|else|elif|fi|for|in|do|done|while|case|esac|function|return|local|export|set|exit|echo|printf|tell|end|on|def|import|from|try|except)\b/;
+const FN = /\b(brew|claude|gh|git|npm|npx|node|python3|pip3?|mv|cp|mkdir|rm|grep|sed|awk|cat|curl|osascript|open|defaults|jq|test|touch|ln|chmod)\b/;
+function hl(code) {
+  // tiny tokenizer: comments, strings, variables, keywords, commands (escaped first)
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'[^'\n]*'?)|(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)|([A-Za-z_][A-Za-z0-9_-]*)|([\s\S])/g;
+  let out = "", m;
+  while ((m = re.exec(code))) {
+    if (m[1]) out += `<span class="tk-c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-v">${esc(m[3])}</span>`;
+    else if (m[4]) out += KW.test(m[4]) && m[4].match(KW)[0] === m[4] ? `<span class="tk-k">${m[4]}</span>`
+                      : FN.test(m[4]) && m[4].match(FN)[0] === m[4] ? `<span class="tk-f">${m[4]}</span>` : esc(m[4]);
+    else out += esc(m[5]);
+  }
+  return out;
+}
+const EXT = {zsh: "zsh", bash: "sh", python3: "py", osascript: "applescript"};
+function ideHtml() {
+  const d = LIVE.design;
+  if (!d || !d.steps.length) return `<div class="ide"><div class="ide-meta">${LIVE.phase === "design" || LIVE.phase === "writing" ? "waiting for Claude to start writing…" : "no code yet"}</div><div class="ide-empty">${LIVE.phase === "writing" ? '<span class="caret"></span>' : ""}</div></div>`;
+  const writingIdx = d.steps.findIndex(x => x.writing);
+  const tab = LIVE_TAB != null && d.steps[LIVE_TAB] ? LIVE_TAB : (writingIdx >= 0 ? writingIdx : d.steps.length - 1);
+  const st = d.steps[tab];
+  const fname = st.action === "script" ? `step${st.i + 1}.${EXT[st.language] || "zsh"}` : st.action === "run_in_terminal" ? `step${st.i + 1} · Terminal` : `step${st.i + 1} · ${st.action}`;
+  const body = st.code || (st.action === "script" || st.action === "run_in_terminal" ? "" : `# ${st.action}\n# ${st.label}`);
+  const lines = Math.max(1, body.split("\n").length);
+  return `<div class="ide"><div class="ide-tabs">${d.steps.map((x, i) => `<button class="ide-tab ${i === tab ? "on" : ""}" onclick="LIVE_TAB=${i};livePaint()">${esc(x.action === "script" ? `step${x.i + 1}.${EXT[x.language] || "zsh"}` : `step${x.i + 1} · ${x.action}`)}${x.writing ? '<span class="dotw"></span>' : ""}</button>`).join("")}</div>
+    <div class="ide-meta">${esc(fname)} — ${esc(st.label || "")}</div>
+    <div class="ide-body" id="idebody"><div class="ide-ln">${Array.from({length: lines}, (_, i) => i + 1).join("\n")}</div><div class="ide-code">${hl(body)}${st.writing ? '<span class="caret"></span>' : ""}</div></div></div>`;
+}
+function livePanelHtml() {
+  const L = LIVE;
+  const think = L.think ? `<div class="lv-sec"><div class="lv-h">Claude is thinking</div><div class="lv-think" id="lvthink">${esc(L.think.slice(-1800))}</div></div>` : "";
+  const searches = L.searches.length ? `<div class="lv-sec"><div class="lv-h">Searching the web</div>${L.searches.map(q => `<span class="searchq">🔎 ${esc(q)}</span>`).join("")}</div>` : "";
+  const ide = (L.design || ["design", "writing"].includes(L.phase)) ? `<div class="lv-sec"><div class="lv-h">Code &amp; steps ${L.design && !L.design.done ? '<span class="pill">writing live</span>' : ""}</div>${ideHtml()}</div>` : "";
+  const groups = {};
+  L.checks.forEach(c => (groups[c.group || "Checks"] = groups[c.group || "Checks"] || []).push(c));
+  const checks = Object.entries(groups).map(([g, cs]) => `<div class="lv-sec"><div class="lv-h">${esc(g)}</div><ul class="lv-checks" id="lvchecks-${esc(g).replace(/\W/g, "")}">${cs.map(c =>
+    `<li class="${c.ok ? "c-ok" : (c.blocking === false ? "c-info" : "c-bad")}"><span class="ic">${c.ok ? "✓" : (c.blocking === false ? "!" : "✕")}</span><div>${esc(c.label)}${c.detail ? `<div class="d">${esc(c.detail)}</div>` : ""}</div></li>`).join("")}</ul></div>`).join("");
+  const term = L.term.length ? `<div class="lv-sec"><div class="lv-h">Terminal</div><div class="term" id="lvterm">${L.term.map(t => t.html).join("\n")}</div></div>` : "";
+  return `<div class="faint" style="margin-bottom:8px">${esc(L.phaseText || "")}</div>${think}${searches}${ide}${checks}${term}` || `<div class="faint">Starting…</div>`;
+}
+function livePaint() {
+  const el = $("#livepanel"); if (!el) return;
+  const keep = {};
+  ["#lvthink", "#idebody", "#lvterm"].forEach(id => { const n = $(id); if (n) keep[id] = n.scrollHeight - n.scrollTop - n.clientHeight < 40; });
+  el.innerHTML = livePanelHtml();
+  ["#lvthink", "#idebody", "#lvterm"].forEach(id => { const n = $(id); if (n && keep[id] !== false) n.scrollTop = n.scrollHeight; });
+  el.querySelectorAll(".lv-checks").forEach(n => n.scrollTop = n.scrollHeight);
+}
+let paintQueued = false;
+function liveSchedule() { if (!paintQueued) { paintQueued = true; requestAnimationFrame(() => { paintQueued = false; livePaint(); }); } }
+on("setup_live", d => {
+  const L = LIVE;
+  if (d.kind === "phase") { L.phase = d.name; L.phaseText = d.text; }
+  else if (d.kind === "thinking") L.think += d.text;
+  else if (d.kind === "search") { if (!L.searches.includes(d.query)) L.searches.push(d.query); }
+  else if (d.kind === "design") L.design = d;
+  else if (d.kind === "check") L.checks.push(d);
+  else if (d.kind === "run_start") L.term.push({html: `<span class="cmd">$ ${d.dry ? "dry run" : "run"} · step ${d.step + 1} (${esc(d.language)}): ${esc(d.purpose)}</span>\n<span class="dim">  sandbox: ${esc(d.sandbox)}</span>`});
+  else if (d.kind === "output") L.term.push({html: esc(d.line)});
+  else if (d.kind === "run_end") L.term.push({html: d.ok ? `<span class="ok">✓ ${d.dry ? "dry run finished: nothing was changed" : "finished"}</span>` : `<span class="bad">✕ ${d.dry ? "dry run reported a problem" : "didn't finish cleanly"}${(d.blocked || []).length ? " · blocked: " + esc(d.blocked.join("; ")) : ""}</span>`});
+  if (L.term.length > 600) L.term.splice(0, L.term.length - 600);
+  liveSchedule();
+});
+
+/* ======================= live updates ======================= */
+on("status", st => {
+  if (!S) return; const was = S.status.state; S.status = st;
+  if (was !== st.state) { refresh().then(() => renderShell()); return; }
+  if (st.state !== "off" && $("#ringtime")) {
+    $("#ringtime").textContent = fmtMin(st.remaining_s);
+    const r = 64, c = 2 * Math.PI * r, f = Math.min(1, (st.active_s || 0) / (st.target_s || 1));
+    $("#ringarc") && $("#ringarc").setAttribute("stroke-dashoffset", c * (1 - f));
+  }
+});
+on("session_done", d => { toast(`Session finished: ${d.patterns} pattern(s) found. Your recommendations are ready.`); refresh().then(() => { route = "recs"; renderShell(); }); });
+on("recs_changed", () => refresh().then(() => route !== "home" && route !== "recs" ? renderAsideStatus() : renderShell()));
+on("automations_changed", () => refresh());
+on("ran", d => toast(`${d.title}: ${d.line}`));
+/* mid-session: HELM spotted a habit while you work; stays until you act (or 45s) */
+function liveCard(d) {
+  document.querySelectorAll(".livecard").forEach(e => e.remove());
+  const c = document.createElement("div"); c.className = "livecard";
+  c.innerHTML = `<button class="x" title="Later" onclick="this.parentNode.remove()">×</button>
+    <div class="k">Spotted just now</div><h3>${esc(d.title)}</h3><p>${esc(d.why)}${d.minutes_per_week ? ` <span class="faint">~${d.minutes_per_week} min/week</span>` : ""}</p>
+    <div class="row"><button class="primary" onclick="this.closest('.livecard').remove(); setupRec(${d.rec_id})">Set it up</button>
+    <button onclick="this.closest('.livecard').remove()">Later</button>
+    <button class="ghost" onclick="this.closest('.livecard').remove(); decide(${d.rec_id},'denied',false)">No thanks</button></div>`;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 45000);
+}
+on("live_rec", liveCard);
+on("navigate", d => { if (S && S.onboarded) go(d.route); });
+
+/* ======================= boot ======================= */
+(async () => {
+  try { await refresh(); } catch (e) { $("#root").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (!S.onboarded) obRender(); else renderShell(true);
+})();
+</script></body></html>
