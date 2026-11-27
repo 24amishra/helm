@@ -91,6 +91,11 @@ class SetupFlow:
                                             (self.rec_id,)).fetchone()["details"] or "{}")
                 self.title = d.get("title", "Your automation")
                 self.why = d.get("why_for_you", "")
+                from .background import stored_draft
+                ready = stored_draft(d)
+                if ready is not None and self._design is None:   # designed ahead in the background
+                    self.prebuilt = True
+                    self._design = lambda payload, prof, _d=ready: _d
             else:
                 request, self.evidence, self.pattern_id = {"in_their_words": self.request_text}, None, None
                 self.title, self.why = self.request_text or "Your automation", ""
@@ -101,7 +106,7 @@ class SetupFlow:
         self.payload = builder.build_payload(request=request, system=sp.for_builder(self.prof, self.cfg.share_shortcut_names),
                                              evidence=self.evidence, memories=mems, profile=person)
         self.screen = "confirm"
-        self._send(payload=self.payload, model=self.cfg.consultant_model)
+        self._send(payload=self.payload, model=self.cfg.consultant_model, prebuilt=getattr(self, "prebuilt", False))
 
     # ---- 2. build ----------------------------------------------------------------------
     def build(self) -> None:

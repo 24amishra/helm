@@ -102,6 +102,10 @@ class HelmApp(rumps.App):
         self._t_auto_refresh_check = 0.0
         self._t_live_check = 0.0
         self._live_busy = False
+        self._t_design = 0.0
+        self._design_busy = False
+        from . import background
+        self._bg = background.load(cfg.home)
         self.never_watch = NeverWatch.load(cfg.never_watch_path)
 
         # Crash recovery: an orphaned "watching" session becomes a resumable pause.
@@ -213,11 +217,16 @@ class HelmApp(rumps.App):
                 rumps.notification("HELM", "", msg)
             except Exception:
                 pass
-        try:
-            rumps.notification("HELM", "Your session is done", "Open HELM to see what it found.")
-        except Exception:
-            pass
-        self.emit("session_done", {"session_id": sid, "patterns": n, "reason": reason})
+        quiet = self._bg.get("background") and n == 0   # rolling background chunks: only speak up if useful
+        if not quiet:
+            try:
+                rumps.notification("HELM", "Your session is done" if not self._bg.get("background")
+                                   else "HELM learned something new", "Open HELM to see what it found.",
+                                   data={"open": "recs"})
+            except Exception:
+                pass
+        self.emit("session_done", {"session_id": sid, "patterns": n, "reason": reason,
+                                   "background": bool(self._bg.get("background"))})
 
     # ---- the 1-second heartbeat --------------------------------------------------------------
     def tick(self, _):
@@ -259,6 +268,7 @@ class HelmApp(rumps.App):
         elif st.state == "watching" and now - self._t_live_check >= LIVE_CHECK_EVERY_S:
             self._t_live_check = now
             self._maybe_live_rec(st.session_id)
+        self._background(st, now, just_finished=finished_sid is not None)
 
         # menu bar
         mins = max(1, int((left or 0) // 60 + (1 if (left or 0) % 60 else 0)))
@@ -307,6 +317,57 @@ class HelmApp(rumps.App):
             finally:
                 self._live_busy = False
         threading.Thread(target=work, daemon=True).start()
+
+    def _background(self, st, now: float, just_finished: bool) -> None:
+        """Background mode: keep a rolling session going; design buildable recs ahead (never installs)."""
+        from . import background
+        if int(now) % 5 == 0:
+            self._bg = background.load(self.cfg.home)
+        bg = self._bg
+        if bg["background"] and st.state == "off" and not just_finished and onboarded(self.cfg):
+            try:
+                self.start_session(bg["chunk_minutes"])
+            except RuntimeError:
+                pass   # a terminal session holds the capture lock
+        if bg["background_design"] and not self._design_busy and now - self._t_design >= background.DESIGN_EVERY_S:
+            self._t_design = now
+            self._maybe_prebuild(bg)
+
+    def _maybe_prebuild(self, bg: dict) -> None:
+        from . import background, credentials
+        if not credentials.status(self.cfg.home)["connected"]:
+            return
+        with connect(self.cfg.db_path) as conn:
+            if background.designs_today(conn) >= bg["design_per_day"]:
+                return
+            rec_id = background.next_to_design(conn)
+        if rec_id is None:
+            return
+        self._design_busy = True
+        import threading
+        from PyObjCTools import AppHelper
+
+        def work():
+            try:
+                res = background.prebuild(self.cfg, rec_id)
+                log.info("designed ahead: rec %s → %s", rec_id, "ready" if res["ok"] else res["error"])
+                if res["ok"]:
+                    AppHelper.callAfter(lambda: self._show_prebuilt(res))
+            except Exception:
+                log.exception("background design failed")
+            finally:
+                self._design_busy = False
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_prebuilt(self, res: dict) -> None:
+        try:
+            rumps.notification("HELM built something for you", res["title"],
+                               "It's designed and checked against your Mac. Review and approve it in one click.",
+                               data={"open": "recs"})
+        except Exception:
+            pass
+        self.emit("prebuilt", {"title": res["title"]})
+        self.emit("recs_changed", {})
 
     def _show_live_rec(self, found: dict) -> None:
         try:   # generic text: the notification never names sites, windows or files

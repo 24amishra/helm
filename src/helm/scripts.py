@@ -79,9 +79,20 @@ ERRORISH = re.compile(r"\b(error|failed|failure|not saved|permission denied|oper
 DENIAL = re.compile(r"Sandbox: (?P<proc>[\w.+-]+)\((?P<pid>\d+)\) deny\(\d+\) (?P<op>[\w-]+) (?P<path>/.*)$")
 
 
-def collect_denials(t0: float, t1: float, tag: Optional[str] = None) -> list[dict]:
+def collect_denials(t0: float, t1: float, tag: Optional[str] = None, settle: int = 2) -> list[dict]:
     """What macOS's sandbox blocked for THIS run (matched by its tag) between t0 and t1.
-    Read from the system log; no admin needed."""
+    Read from the system log; no admin needed. The log can lag a moment behind the run,
+    so an empty answer is re-read (`settle` times): missing a block would mean calling a
+    failed step a success."""
+    for attempt in range(settle + 1):
+        found = _read_denials(t0, t1, tag)
+        if found or attempt == settle:
+            return found
+        time.sleep(0.6)
+    return []
+
+
+def _read_denials(t0: float, t1: float, tag: Optional[str] = None) -> list[dict]:
     fmt = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
     try:
         out = subprocess.run(["/usr/bin/log", "show", "--style", "compact", "--start", fmt(t0 - 1),

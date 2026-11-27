@@ -19,7 +19,8 @@ from typing import Optional
 
 APP_DIRS = ("/Applications", "/System/Applications", "/Applications/Utilities",
             "/System/Applications/Utilities", "~/Applications")
-TOOLS = ("brew", "python3", "node", "npm", "git", "docker", "n8n", "ollama", "shortcuts", "osascript")
+TOOLS = ("brew", "python3", "node", "npm", "npx", "git", "gh", "docker", "n8n", "ollama", "shortcuts", "osascript",
+         "claude", "code")
 MAX_AGE_S = 24 * 3600
 
 
@@ -137,4 +138,10 @@ def for_builder(prof: dict, share_shortcut_names: bool = False) -> dict:
         "shortcuts": (g("shortcuts") or []) if share_shortcut_names else {"count": len(g("shortcuts") or [])},
         "folders": dict(g("folders") or {}),
         "helm_permissions": g("permissions") or {},
+        "claude_code_mcp_servers": sorted(_mcp_names()),   # names only: what's already connected
     }
+
+
+def _mcp_names() -> set:
+    from .opportunities import _claude_code_servers
+    return _claude_code_servers(Path.home())

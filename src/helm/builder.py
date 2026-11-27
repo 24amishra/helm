@@ -261,7 +261,8 @@ def request_for_recommendation(conn: sqlite3.Connection, rec_id: int) -> tuple[d
     if r is None:
         raise KeyError(f"no recommendation {rec_id}")
     d = json.loads(r["details"] or "{}")
-    request = {k: d.get(k) for k in ("title", "what_it_is", "why_for_you", "setup_steps", "technique") if d.get(k)}
+    request = {k: d.get(k) for k in ("title", "build_goal", "what_it_is", "why_for_you", "setup_steps", "technique")
+               if d.get(k)}
     evidence, pattern_id = {}, None
     for ref in d.get("evidence_refs", []):
         if ref.startswith("pattern:"):
@@ -280,6 +281,13 @@ def request_for_recommendation(conn: sqlite3.Connection, rec_id: int) -> tuple[d
 
 def template_draft(conn: sqlite3.Connection, rec_id: int, prof: dict) -> Optional[Draft]:
     request, evidence, pattern_id = request_for_recommendation(conn, rec_id)
+    row = conn.execute("SELECT details FROM recommendations WHERE id=?", (rec_id,)).fetchone()
+    opp = json.loads(row["details"] or "{}").get("opportunity") if row else None
+    if opp:
+        from .opportunities import template as opp_template
+        raw = opp_template(opp)
+        if raw:
+            return Draft(raw, [], recommendation_id=rec_id, pattern_id=pattern_id, built_by="template")
     tech = (request.get("technique") or request.get("title") or "").lower()
     folders = prof.get("folders") or {}
     docs = folders.get("Documents") or []

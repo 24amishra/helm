@@ -117,6 +117,12 @@ main{overflow:auto;padding:40px 38px 40px}
 .timeline{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:340px;overflow:auto;white-space:pre}
 .chips{display:flex;gap:6px;flex-wrap:wrap} .chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
 .chip button{border:0;padding:0 6px;background:transparent;color:var(--faint)}
+.switch{position:relative;display:inline-block;width:40px;height:24px;flex:none}.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#E6D3C6;border-radius:999px;transition:background .2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--orange)}.switch input:checked+span:before{transform:translateX(16px)}
+.switch input:disabled+span{opacity:.45;cursor:not-allowed}
+.togrow{display:flex;gap:14px;align-items:flex-start;padding:10px 0}.togrow+.togrow{border-top:1px dashed var(--line)}
 .recbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--white);padding:8px 0}
 .seg{display:inline-flex;background:var(--peach-2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-size:13px;color:var(--muted)}
@@ -401,6 +407,18 @@ function ringSvg(frac) {
     <circle id="ringarc" cx="75" cy="75" r="${r}" stroke="var(--orange)" stroke-width="12" fill="none" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"/></svg>`;
 }
+function bgCard(compact) {
+  const b = (S.status && S.status.background) || {}, connected = S.claude && S.claude.connected;
+  return `<div class="card ${compact ? "flat" : ""}" style="margin-top:14px"><b>Background mode</b>
+    <div class="togrow"><label class="switch"><input type="checkbox" ${b.background ? "checked" : ""} onchange="setBg({background:this.checked})"><span></span></label>
+      <div><div>Keep watching while HELM is open</div><div class="faint">Instead of one ${S.session_minutes}-minute look, HELM keeps learning in rolling ${b.chunk_minutes || 60}-minute sessions. Pause, the hotkey and Never watch work as always.</div></div></div>
+    <div class="togrow"><label class="switch"><input type="checkbox" ${b.background_design ? "checked" : ""} ${connected ? "" : "disabled"} onchange="setBg({background_design:this.checked})"><span></span></label>
+      <div><div>Build automations ahead of time</div><div class="faint">When HELM spots something it can automate, it writes the code with Claude, checks it against your Mac and dry-runs it, so it's ready to review. <b>Nothing is installed until you approve it.</b> Sends what “Set it up” sends; at most ${b.design_per_day ?? 3} a day.${connected ? "" : " Connect Claude first."}</div></div></div></div>`;
+}
+async function setBg(changes) {
+  try { await call("settings_set", changes); await refresh(); toast(changes.background === true ? "HELM will keep learning while it's open." : changes.background === false ? "Background mode is off." : changes.background_design ? "HELM will build ideas ahead for your review." : "Okay, no designing ahead."); renderView(); }
+  catch (e) { fail(e); renderView(); }
+}
 function sessionCard() {
   const s = S.status;
   if (s.state === "off") {
@@ -408,6 +426,7 @@ function sessionCard() {
       <div class="grow"><span class="pill">Learn how you work</span><h2 style="margin-top:10px">Let HELM watch for a few minutes</h2>
         <p class="muted" style="margin:0 0 16px">Work like you normally do; no special actions needed. Breaks are fine: only active minutes count. HELM only notes which apps and sites you use, never what you type or see.</p>
         <div class="row wrap"><button class="primary big" onclick="startSession(${S.session_minutes})">Start ${S.session_minutes}-minute first look</button>
+          <button class="big" onclick="setBg({background:true})">Keep watching in the background</button>
           <button class="big" onclick="startSession(${S.quick_minutes})">Quick test (${S.quick_minutes} min)</button></div></div></div>
       ${s.last_session ? `<div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
         <div class="grow muted">Last session finished ${ago(s.last_session.ended_at)}. Want deeper, personalized ideas?</div>
@@ -415,12 +434,13 @@ function sessionCard() {
   }
   const tgt = s.target_s || 1, done = Math.min(1, (s.active_s || 0) / tgt);
   const paused = s.state === "paused";
+  const inBg = s.background && s.background.background;
   const why = paused ? ({never_watch: `Paused automatically: ${s.blocked_by || "private"}`, interrupted: "Paused: HELM was closed", hotkey: "Paused by hotkey", user: "Paused by you"})[s.pause_reason] : "Work normally. HELM is learning.";
   return `<div class="card session-card"><div class="ring">${ringSvg(done)}<div class="center"><div><div class="big" id="ringtime">${fmtMin(s.remaining_s)}</div><div class="faint">active left</div></div></div></div>
-    <div><span class="pill ${paused ? "grey" : ""}" id="sesspill">${paused ? "Paused" : "Watching"}</span><h2 style="margin-top:10px" id="sesswhy">${esc(why)}</h2>
+    <div><span class="pill ${paused ? "grey" : ""}" id="sesspill">${paused ? "Paused" : "Watching"}</span>${inBg ? ' <span class="pill grey">Background mode</span>' : ""}<h2 style="margin-top:10px" id="sesswhy">${esc(why)}</h2>
       <p class="muted" style="margin:0 0 14px">Only active minutes count, so take breaks whenever you like. When it's done, HELM shows what it found.</p>
       <div class="row">${paused ? `<button class="primary" onclick="sessCmd('resume')">Resume</button>` : `<button onclick="sessCmd('pause')">Pause</button>`}
-        <button class="ghost" onclick="stopSession()">Stop session</button></div></div></div>`;
+        <button class="ghost" onclick="stopSession()">${inBg ? "Stop watching" : "Stop session"}</button></div></div></div>`;
 }
 async function vHome() {
   const recs = [...(await call("list_recs"))].sort((a, b) => recRank(a) - recRank(b) || b.score - a.score).slice(0, 3);
@@ -444,14 +464,15 @@ function renderAsideStatus() { const d = document.querySelector(".statusdot"); i
 
 /* ---------- recommendations ---------- */
 function recCard(r) {
+  const ready = r.prebuilt ? `<span class="pill green">Built &amp; ready to review</span>` : "";
   const src = r.live ? `<span class="pill">Spotted while you worked</span>` : r.from_audit ? `<span class="pill grey">From your audit</span>` : r.observed ? `<span class="pill">From your session</span>` : `<span class="pill grey">Idea for you</span>`;
   return `<div class="card rec" style="margin-bottom:12px"><div>
-      <div class="row" style="gap:8px">${src}${r.leaves_mac ? `<span class="pill grey">uses a cloud service</span>` : ""}</div>
+      <div class="row" style="gap:8px">${ready}${src}${r.leaves_mac ? `<span class="pill grey">uses a cloud service</span>` : ""}</div>
       <h2 style="margin:10px 0 2px">${esc(r.title)}</h2><div class="why">${esc(r.why)}</div>
       <div class="meta"><span class="faint">~${r.minutes_per_week ?? "?"} min/week saved</span><span class="faint">· ${r.setup_minutes ?? "?"} min to set up</span><span class="faint">· ${esc(r.cost || "free")}</span>
         ${r.technique ? `<span class="faint">· ${esc(r.technique)}</span>` : ""}</div></div>
     <div class="actions">${r.status === "pending" || r.status === "shown"
-      ? `<button class="primary" onclick="setupRec(${r.id})">Set it up</button><button onclick="decide(${r.id},'denied',true)">Not useful</button><button class="ghost" onclick="decide(${r.id},'denied',false)">Not for me</button>`
+      ? `<button class="primary" onclick="setupRec(${r.id})">${r.prebuilt ? "Review &amp; approve" : "Set it up"}</button><button onclick="decide(${r.id},'denied',true)">Not useful</button><button class="ghost" onclick="decide(${r.id},'denied',false)">Not for me</button>`
       : `<span class="pill ${r.status === "approved" ? "green" : "grey"}">${r.status}</span>`}</div></div>`;
 }
 /* recommendations: from your own work first; filter by where it came from and what it is */
@@ -555,11 +576,11 @@ const stIcon = st => ({done: "✓", failed: "✕"}[st] || "");
 const stages = s => `<ol class="stages">${s.stages.map(x => `<li class="${x.state}"><span class="sdot">${stIcon(x.state)}</span>${esc(x.label)}</li>`).join("")}</ol>`;
 const trig = t => ({file_appears: "Runs automatically whenever a matching file appears", daily: "Runs every day", manual: "Runs when you click Run"})[t] || "";
 const SETUP_SCREENS = {
-  confirm: s => `<div><span class="pill">Approved</span><h1 style="margin-top:12px">${esc(s.title)}</h1>
-    <p class="muted">HELM will design this around your Mac: your apps, folders and habits. You'll see exactly what it will do before anything is installed.</p>
+  confirm: s => `<div><span class="pill">${s.prebuilt ? "Built ahead" : "Approved"}</span><h1 style="margin-top:12px">${esc(s.title)}</h1>
+    <p class="muted">${s.prebuilt ? "HELM already designed this in the background. Next you'll see the code, the checks against your Mac and a dry run. Nothing is installed until you approve." : "HELM will design this around your Mac: your apps, folders and habits. You'll see exactly what it will do before anything is installed."}</p>
     ${s.why ? `<div class="card flat" style="border-left:3px solid var(--orange)">${esc(s.why)}</div>` : ""}
     <details style="margin-top:12px"><summary class="muted">See exactly what's sent to ${esc(s.model)}</summary><pre>${esc(s.payload)}</pre></details>
-    <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('build')">Build it for my Mac</button></div></div>`,
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('build')">${s.prebuilt ? "Review it" : "Build it for my Mac"}</button></div></div>`,
   building: s => `<div>${bgBtn()}<h1>Building “${esc(s.title)}”</h1><p class="muted">Everything HELM and Claude are doing, live.</p>
     <div class="livegrid"><div class="card flat">${stages(s)}</div><div id="livepanel">${livePanelHtml()}</div></div></div>`,
   inputs: s => `<div><h1>One quick detail</h1><p class="muted">HELM couldn't know this from what it observed.</p>
@@ -718,6 +739,7 @@ async function vSettings() {
       <div class="card flat"><b>Data</b><div class="kv"><span>Raw activity kept</span><span>${p.retention_hours} hours</span></div>
         <div class="kv"><span>Folder names shared with Claude</span><span>${p.share_folder_names ? "Yes" : "No"}</span></div>
         <div class="row" style="margin-top:12px"><button onclick="refreshTech()">Update HELM's ideas library</button></div></div></div>
+    ${bgCard(true)}
     <div class="card flat" style="margin-top:14px"><div class="row"><div class="grow"><b>Claude</b>
       <div class="muted">${S.claude && S.claude.connected ? `Connected with your API key ${esc(S.claude.hint)}${S.claude.source === "shell" ? " (from your shell environment)" : ""}.` : "Not connected. HELM can't design automations or suggest new ideas until you add your Anthropic API key."}</div></div>
       ${S.claude && S.claude.source === "file" ? `<button class="ghost" onclick="removeKey()">Disconnect</button>` : ""}</div>
@@ -823,7 +845,8 @@ on("status", st => {
     $("#ringarc") && $("#ringarc").setAttribute("stroke-dashoffset", c * (1 - f));
   }
 });
-on("session_done", d => { toast(`Session finished: ${d.patterns} pattern(s) found. Your recommendations are ready.`); refresh().then(() => { route = "recs"; renderShell(); }); });
+on("prebuilt", d => toast(`HELM built “${d.title}” for you. It's ready to review in Recommendations.`));
+on("session_done", d => { if (d.background) { refresh().then(() => route === "home" || route === "recs" ? renderView() : renderAsideStatus()); if (d.patterns) toast("HELM found something new while you worked."); return; } toast(`Session finished: ${d.patterns} pattern(s) found. Your recommendations are ready.`); refresh().then(() => { route = "recs"; renderShell(); }); });
 on("recs_changed", () => refresh().then(() => route !== "home" && route !== "recs" ? renderAsideStatus() : renderShell()));
 on("automations_changed", () => refresh());
 on("ran", d => toast(`${d.title}: ${d.line}`));

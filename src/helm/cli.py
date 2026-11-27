@@ -339,6 +339,13 @@ def analyze_and_save(conn, sid: int, notices: list | None = None, share_folder_n
         prof = None
     local_recs.generate(conn, agent_context.build(conn, sid),  # ≥1 specific rec, even offline
                         library=techniques.load_library(cfg_home), profile=prof)
+    try:   # things HELM can set up from what's on this Mac (e.g. connect Notion to Claude Code)
+        from pathlib import Path as _P
+        from . import opportunities, system_profile
+        opportunities.generate(conn, sid, opportunities.signals(
+            conn, system_profile.load(cfg_home), list(prof.apps) if prof else [], _P.home()))
+    except Exception as e:   # never let an optional finder break session analysis
+        print(f"  (opportunity finder skipped: {e})")
     from .automations import HelmExecutor
     msgs = learning.after_session(conn, sid, HelmExecutor(conn))
     if notices is not None:

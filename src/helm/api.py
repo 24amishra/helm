@@ -19,7 +19,7 @@ from typing import Callable, Optional
 
 import yaml
 
-from . import (agent_context, consultant, credentials, fs_audit, learning, maintenance, memory, privacy, state,
+from . import (agent_context, background, consultant, credentials, fs_audit, learning, maintenance, memory, privacy, state,
                system_profile as sp)
 from .db import connect, read_state
 from .profile import Profile, ensure_profile, load_profile
@@ -111,7 +111,19 @@ class Api:
                "session_id": st.session_id, "remaining_s": left,
                "target_s": row["target_active_seconds"] if row else None,
                "active_s": row["active_seconds"] if row else None,
-               "last_session": dict(last) if last else None}
+               "last_session": dict(last) if last else None,
+               "background": background.load(self.cfg.home)}
+        return out
+
+    # ---- background mode ---------------------------------------------------------------
+    def m_settings_set(self, **changes) -> dict:
+        if changes.get("background_design") and not credentials.status(self.cfg.home)["connected"]:
+            raise ValueError("Connect Claude first (Privacy & settings → Claude): designing ahead uses it.")
+        out = background.save(self.cfg.home, **changes)
+        if "background" in changes and not changes["background"]:
+            with connect(self.cfg.db_path) as conn:   # turning it off ends the rolling session now
+                if read_state(conn).state != "off":
+                    state.stop(conn, reason="stopped")
         return out
 
     # ---- onboarding ----------------------------------------------------------------
@@ -223,6 +235,8 @@ class Api:
         return self.status()
 
     def m_stop(self) -> dict:
+        if background.load(self.cfg.home)["background"]:
+            background.save(self.cfg.home, background=False)   # Stop means stop: no auto-restart
         with connect(self.cfg.db_path) as conn:
             state.stop(conn, reason="stopped")
         return self.status()
@@ -245,7 +259,8 @@ class Api:
                             "cost": d.get("cost"), "leaves_mac": d.get("data_leaves_mac"),
                             "steps": d.get("setup_steps", []), "sources": d.get("sources", []),
                             "technique": d.get("technique"), "generator": d.get("generator", "claude"),
-                            "live": d.get("generator") == "live", "category": d.get("category") or "other",
+                            "live": d.get("generator") == "live",
+                            "prebuilt": bool(d.get("prebuilt")) and not d.get("prebuilt_problems"), "category": d.get("category") or "other",
                             "score": r["score"], "created_at": r["created_at"],
                             "helm_builds": bool(d.get("helm_can_set_up")) or d.get("category") == "automation"
                                            or d.get("generator") in ("local", "live", "audit")})
