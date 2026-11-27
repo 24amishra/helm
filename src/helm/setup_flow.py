@@ -55,6 +55,7 @@ class SetupFlow:
                             if k != "inputs" or (self.draft and self.draft.inputs)],
                  "error": self.error, "automation_id": self.automation_id, "used_template": self.used_template}
         state.update(extra)
+        self.last_state = state      # so a reopened window can pick up where the setup is
         self.emit(state)
 
     def _stage(self, key: str, st: str) -> None:
@@ -265,7 +266,10 @@ class SetupFlow:
         self.stage_state["install"] = "done"
         self.stage_state["done"] = "done"
         self.screen = "done"
-        self._send(summary=self.plan.lines, trigger=self.spec.trigger.type, try_hint=self.try_hint())
+        self._send(summary=self.plan.lines, trigger=self.spec.trigger.type, try_hint=self.try_hint(),
+                   final_checks=getattr(self, "final_checks", []),
+                   unchecked=[r["label"] for r in getattr(self, "steps", []) if r.get("state") == "done"
+                              and r.get("verified") is None and r.get("kind") in ("manual", "run_in_terminal")])
 
     # ---- one-time setups: the step runner ---------------------------------------------------
     @staticmethod
@@ -310,11 +314,13 @@ class SetupFlow:
                     elif st.action == "run_in_terminal":
                         SC.open_in_terminal(st.command, st.purpose, am.scripts_dir(self.automation_id))
                         row["state"] = "waiting"
+                        row["check"] = st.verify.code if st.verify else ""
                         return self._emit_running(current=idx, waiting=idx,
                                                   has_check=st.verify is not None)
                     elif st.action == "manual":
                         row["state"] = "waiting"
-                        return self._emit_running(current=idx, waiting=idx, has_check=False)
+                        row["check"] = st.verify.code if st.verify else ""
+                        return self._emit_running(current=idx, waiting=idx, has_check=st.verify is not None)
                     elif st.action == "open_urls":
                         A.open_urls(st)
                     elif st.action == "open_apps":
@@ -329,10 +335,25 @@ class SetupFlow:
                     row["state"], row["output"] = "failed", str(e)[:1500]
                     return self._emit_running(current=idx, failed=idx)
                 self._emit_running(current=idx)
-            # all steps done: the setup itself counts as one run (manual time it replaced)
+            # all steps done: re-check every step that has a check, so "done" means it's all really there
+            self.final_checks = self._final_checks()
+            ok_all = all(c["ok"] for c in self.final_checks)
             learning.record_run(conn, self.automation_id, self._t_start, time.time(), trigger="install",
-                                outcome="ok", attended=True)
+                                outcome="ok" if ok_all else "failed", attended=True)
         self._finish_install()
+
+    def _final_checks(self) -> list[dict]:
+        out = []
+        for idx, st in enumerate(self.spec.steps):
+            check = getattr(st, "verify", None)
+            if check is None or self.steps[idx]["state"] != "done":
+                continue
+            ok, res = am.run_check(check, self.automation_id)
+            out.append({"step": idx + 1, "label": self.steps[idx]["label"], "ok": ok, "check": check.code,
+                        "output": res[-400:]})
+            self._live("check", group="Final check: is it all really there?", label=f"Step {idx + 1}: {self.steps[idx]['label']}",
+                       ok=ok, detail=check.code[:120] + ("" if ok else f" → {res.strip()[-160:]}"))
+        return out
 
     # ---- troubleshooting ---------------------------------------------------------------------
     def _diagnose(self, idx: int, st, res, j) -> None:
@@ -396,14 +417,20 @@ class SetupFlow:
         """You finished a Terminal / manual step. HELM checks it (if it can), then continues."""
         from . import scripts as SC
         st, row = self.spec.steps[idx], self.steps[idx]
-        if st.action in ("run_in_terminal", "script") and getattr(st, "verify", None) is not None:
+        check = getattr(st, "verify", None)
+        if check is not None:
             row["state"] = "checking"
+            row["check"] = check.code
             self._emit_running(current=idx)
-            ok, out = am.run_check(st.verify, self.automation_id)
+            ok, out = am.run_check(check, self.automation_id)
             row["output"] = out
-            if not ok:
+            if not ok:   # don't take "I've done it" on faith: show what was checked and what it found
                 row["state"] = "waiting"
+                row["verified"] = False
                 return self._emit_running(current=idx, waiting=idx, has_check=True, check_failed=True)
+            row["verified"] = True
+        else:
+            row["verified"] = None   # nothing a program can observe: on your word (shown as such)
         row["state"] = "done"
         self._async(lambda: self._run_from(idx + 1))
 

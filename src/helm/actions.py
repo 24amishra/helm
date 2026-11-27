@@ -155,16 +155,20 @@ class ShellAlias(_P):
         return v
 
 
-class Manual(_P):
-    action: Literal["manual"] = "manual"
-    instruction: str = Field(min_length=3, max_length=1000, description="ONE precise step the person does "
-                             "themselves; split longer guidance into several manual steps")
-
-
 class Check(_P):
     language: Literal["zsh", "bash", "python3"] = "zsh"
     code: str = Field(min_length=1, max_length=2000, description="read-only check; exit 0 = it worked")
     network: bool = False
+
+
+class Manual(_P):
+    action: Literal["manual"] = "manual"
+    instruction: str = Field(min_length=3, max_length=1000, description="ONE precise step the person does "
+                             "themselves; split longer guidance into several manual steps")
+    verify: Optional[Check] = Field(default=None, description="read-only check HELM runs when they say it's done, "
+                                    "proving it really happened (e.g. `test -d ~/Documents/Taxes`, "
+                                    "`claude mcp list | grep -q notion`, `defaults read ...`). Include one whenever "
+                                    "any program can observe the result; null only if nothing can")
 
 
 class ScriptPerms(_P):

@@ -43,6 +43,10 @@ an API they're signed in to); (3) `run_in_terminal` ONLY for steps that truly ne
 the person (browser sign-ins / OAuth approvals, device codes, interactive prompts),
 always with a `verify` check (e.g. `gh auth status`, `claude mcp list | grep -q notion`);
 (4) `manual` only for what no program can do (e.g. choosing which Notion page).
+Steps the person does (manual, run_in_terminal) MUST carry a `verify` check whenever any
+program can observe the result (a file/folder exists, a config line is present, `gh auth
+status`, `claude mcp list | grep -q notion`, an app is installed): HELM runs it when they
+click "I've done it" and won't continue on their word alone.
 Use `once` for setups like connecting tools; manual/daily/file_appears for things that repeat.
 Everyday routines (most people aren't developers): use reminder, calendar_block (a
 repeating focus/routine block), create_note (daily log, meeting template, checklist),

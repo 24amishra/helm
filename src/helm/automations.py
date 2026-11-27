@@ -155,6 +155,10 @@ def checks(spec: AutomationSpec, prof: dict) -> list[dict]:
                 add(f"{tag}: ~/{s.folder} exists", False, str(e))
         elif s.action == "notify":
             add(f"{tag}: notifications", True, "shows as a macOS notification", blocking=False)
+        elif s.action == "manual":
+            add(f"{tag}: HELM can confirm you did it" if s.verify else f"{tag}: you do this one", True,
+                s.verify.code[:120] if s.verify else "nothing a program can check: HELM takes your word for it",
+                blocking=False)
         elif s.action in ("script", "run_in_terminal"):
             from . import scripts as SC
             code = s.code if s.action == "script" else s.command

@@ -235,7 +235,7 @@ class Api:
             for r in conn.execute(f"""SELECT r.*, s.end_reason FROM recommendations r
                                       LEFT JOIN detections d ON d.id = r.detection_id
                                       LEFT JOIN sessions s ON s.id = d.session_id
-                                      {where} ORDER BY r.status IN ('pending','shown') DESC, r.score DESC LIMIT 40"""):
+                                      {where} ORDER BY r.status IN ('pending','shown') DESC, r.score DESC LIMIT 200"""):
                 d = json.loads(r["details"] or "{}")
                 out.append({"id": r["id"], "status": r["status"], "source": r["source"], "title": d.get("title"),
                             "why": d.get("why_for_you"), "what": d.get("what_it_is"),
@@ -245,7 +245,10 @@ class Api:
                             "cost": d.get("cost"), "leaves_mac": d.get("data_leaves_mac"),
                             "steps": d.get("setup_steps", []), "sources": d.get("sources", []),
                             "technique": d.get("technique"), "generator": d.get("generator", "claude"),
-                            "live": d.get("generator") == "live"})
+                            "live": d.get("generator") == "live", "category": d.get("category") or "other",
+                            "score": r["score"], "created_at": r["created_at"],
+                            "helm_builds": bool(d.get("helm_can_set_up")) or d.get("category") == "automation"
+                                           or d.get("generator") in ("local", "live", "audit")})
         return out
 
     def m_decide(self, rec_id: int, decision: str, not_useful: bool = False, note: str = "") -> dict:
@@ -292,6 +295,14 @@ class Api:
                               live=lambda d: self.emit("setup_live", d))
         self.flow.open()
         return {}
+
+    def m_setup_current(self) -> dict:
+        """The in-progress setup (if any), e.g. after the window was closed and reopened."""
+        f = self.flow
+        st = getattr(f, "last_state", None) if f is not None else None
+        if not st or st.get("screen") in ("undone",) or getattr(f, "closed", False):
+            return {}
+        return st
 
     def m_setup_action(self, action: str, data: dict | None = None) -> dict:
         f, data = self.flow, data or {}

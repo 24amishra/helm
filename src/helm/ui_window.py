@@ -132,6 +132,7 @@ class AppWindow:
         app.activateIgnoringOtherApps_(True)
         self.window.makeKeyAndOrderFront_(None)
         self.is_open = True
+        self.emit("window_shown", {})   # the page missed events while closed: let it re-sync
         if route:
             self.emit("navigate", {"route": route})
 

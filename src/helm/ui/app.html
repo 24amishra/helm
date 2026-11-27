@@ -117,6 +117,16 @@ main{overflow:auto;padding:40px 38px 40px}
 .timeline{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:340px;overflow:auto;white-space:pre}
 .chips{display:flex;gap:6px;flex-wrap:wrap} .chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
 .chip button{border:0;padding:0 6px;background:transparent;color:var(--faint)}
+.recbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--white);padding:8px 0}
+.seg{display:inline-flex;background:var(--peach-2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-size:13px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(120,60,20,.12)}
+.recbar select{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.rec-h{font-size:15px;margin:18px 0 10px}.rec .why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+details.decided{margin-top:24px}details.decided summary{cursor:pointer;color:var(--muted);font-weight:600;margin-bottom:12px}
+#setupchip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:55;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;box-shadow:var(--shadow);font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:center;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in-up .35s var(--ease) both}
+#setupchip.needs{background:var(--orange);color:#fff;border-color:var(--orange);animation:in-up .35s var(--ease) both, pulse 1.6s infinite}
+.bgbtn{float:right;font-size:13px;margin:-4px -6px 0 0}
 .livecard{position:fixed;right:22px;bottom:22px;width:360px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;z-index:60;animation:in-up .4s var(--ease) both}
 .livecard .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);font-weight:600}
 .livecard h3{margin:6px 0 4px;font-size:15px}.livecard p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45}
@@ -146,6 +156,7 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--peach-3);border:1px sol
 
 /* ---------- live workspace (design / checks / runs) ---------- */
 #sheet.wide{width:min(1000px,95vw)}
+#sheet.live{height:min(760px,90vh)}   /* fixed size while live work streams in: no re-centering jumps */
 .livegrid{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
 .lv-sec{margin-bottom:12px}
 .lv-h{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;gap:8px;align-items:center}
@@ -216,7 +227,7 @@ function fail(e) { toast(e.message || String(e)); }
 let sheetClosable = true;
 function openSheet(html, closable = true) { sheetClosable = closable; $("#sheet").innerHTML = html; $("#sheet").classList.add("on"); $("#sheet-bg").classList.add("on"); }
 function setSheet(html) { const s = $("#sheet"); s.innerHTML = html; s.firstElementChild && s.firstElementChild.classList.add("enter"); }
-function closeSheet() { $("#sheet").classList.remove("on", "wide"); $("#sheet-bg").classList.remove("on"); }
+function closeSheet() { $("#sheet").classList.remove("on", "wide", "live"); $("#sheet-bg").classList.remove("on"); }
 function sheetBgClick() { if (sheetClosable) closeSheet(); }
 function confirmSheet(title, body, okLabel = "Confirm", danger = false) {
   return new Promise(res => {
@@ -379,6 +390,7 @@ async function renderView() {
   try {
     const html = await ({home: vHome, recs: vRecs, autos: vAutos, activity: vActivity, memory: vMemory, settings: vSettings})[route]();
     swap(v, `<div class="stagger">${html}</div>`);
+    if (route === "recs") paintRecs();
   } catch (e) { swap(v, `<div class="empty">${esc(e.message)}</div>`); }
 }
 
@@ -411,7 +423,7 @@ function sessionCard() {
         <button class="ghost" onclick="stopSession()">Stop session</button></div></div></div>`;
 }
 async function vHome() {
-  const recs = (await call("list_recs")).slice(0, 3);
+  const recs = [...(await call("list_recs"))].sort((a, b) => recRank(a) - recRank(b) || b.score - a.score).slice(0, 3);
   const hour = new Date().getHours(), greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   return `<div><h1>${greet}</h1><p class="sub">${esc(S.profile ? S.profile.role : "")}</p></div>
     <div id="sesscard">${sessionCard()}</div>
@@ -442,13 +454,51 @@ function recCard(r) {
       ? `<button class="primary" onclick="setupRec(${r.id})">Set it up</button><button onclick="decide(${r.id},'denied',true)">Not useful</button><button class="ghost" onclick="decide(${r.id},'denied',false)">Not for me</button>`
       : `<span class="pill ${r.status === "approved" ? "green" : "grey"}">${r.status}</span>`}</div></div>`;
 }
+/* recommendations: from your own work first; filter by where it came from and what it is */
+const CATS = {automation: "Automations", ai_assistant: "AI assistants", coding_workflow: "Coding", voice_dictation: "Voice & dictation",
+  browser: "Browser", knowledge_management: "Notes & knowledge", communication: "Email & chat", other: "Other"};
+const RF = {src: "all", cat: "all", sort: "yours"};
+const recRank = r => r.live ? 0 : r.observed && !r.from_audit ? 1 : r.from_audit ? 2 : 3;   // spotted live > session > audit > idea
+function recSort(list) {
+  const by = {yours: (a, b) => recRank(a) - recRank(b) || b.score - a.score,
+    saves: (a, b) => (b.minutes_per_week || 0) - (a.minutes_per_week || 0),
+    quick: (a, b) => (a.setup_minutes ?? 99) - (b.setup_minutes ?? 99),
+    newest: (a, b) => (b.created_at || 0) - (a.created_at || 0)}[RF.sort];
+  return [...list].sort(by);
+}
+function recFilter(list) {
+  return list.filter(r => (RF.src === "all" || (RF.src === "yours" ? recRank(r) < 3 : recRank(r) === 3))
+    && (RF.cat === "all" || (RF.cat === "helm" ? r.helm_builds : r.category === RF.cat)));
+}
+let RECS_ALL = [];
 async function vRecs() {
-  const recs = await call("list_recs", {include_decided: true});
-  const open = recs.filter(r => r.status === "pending" || r.status === "shown"), done = recs.filter(r => !open.includes(r));
+  RECS_ALL = await call("list_recs", {include_decided: true});
   return `<div class="row"><div class="grow"><h1>Recommendations</h1><p class="sub">Ideas based on how you actually work. Nothing happens until you say so.</p></div>
       ${S.status.last_session ? `<button onclick="consultFlow()">Get personalized recommendations</button>` : ""}</div>
-    ${open.length ? open.map(recCard).join("") : `<div class="empty">You're all caught up.</div>`}
-    ${done.length ? `<h2 style="margin-top:26px">Decided</h2>${done.slice(0, 10).map(recCard).join("")}` : ""}`;
+    <div class="recbar">
+      <div class="seg">${[["all", "All"], ["yours", "From your work"], ["ideas", "Ideas for you"]].map(([k, l]) => `<button class="${RF.src === k ? "on" : ""}" onclick="RF.src='${k}';paintRecs()">${l}</button>`).join("")}</div>
+      <select onchange="RF.cat=this.value;paintRecs()" id="rfcat"></select>
+      <select onchange="RF.sort=this.value;paintRecs()">${[["yours", "Sort: your work first"], ["saves", "Sort: most time saved"], ["quick", "Sort: quickest to set up"], ["newest", "Sort: newest"]].map(([k, l]) => `<option value="${k}" ${RF.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    </div>
+    <div id="reclist"></div>`;
+}
+function paintRecs() {
+  const open = RECS_ALL.filter(r => r.status === "pending" || r.status === "shown");
+  const done = RECS_ALL.filter(r => !open.includes(r));
+  const counts = {}; open.forEach(r => counts[r.category] = (counts[r.category] || 0) + 1);
+  const helmN = open.filter(r => r.helm_builds).length;
+  const sel = $("#rfcat");
+  if (sel) sel.innerHTML = `<option value="all">All types (${open.length})</option><option value="helm" ${RF.cat === "helm" ? "selected" : ""}>HELM can build it (${helmN})</option>`
+    + Object.entries(CATS).filter(([k]) => counts[k]).map(([k, l]) => `<option value="${k}" ${RF.cat === k ? "selected" : ""}>${l} (${counts[k]})</option>`).join("");
+  document.querySelectorAll(".recbar .seg button").forEach(b => b.classList.toggle("on", b.getAttribute("onclick").includes(`'${RF.src}'`)));
+  const shown = recSort(recFilter(open));
+  const groups = RF.sort === "yours" && RF.src === "all"
+    ? [["From your work", shown.filter(r => recRank(r) < 3)], ["Ideas for you", shown.filter(r => recRank(r) === 3)]]
+    : [["", shown]];
+  const el = $("#reclist"); if (!el) return;
+  el.innerHTML = (shown.length ? groups.filter(([, l]) => l.length).map(([h, l]) => `${h ? `<h2 class="rec-h">${h} <span class="faint">${l.length}</span></h2>` : ""}${l.map(recCard).join("")}`).join("")
+      : `<div class="empty">${open.length ? "Nothing matches these filters." : "You're all caught up."}</div>`)
+    + (done.length ? `<details class="decided"><summary>Decided (${done.length})</summary>${recSort(done).slice(0, 30).map(recCard).join("")}</details>` : "");
 }
 async function decide(id, d, nu) { try { await call("decide", {rec_id: id, decision: d, not_useful: nu}); toast(nu ? "Got it. HELM will remember that." : "Noted."); await refresh(); renderShell(); } catch (e) { fail(e); } }
 async function consultFlow() {
@@ -469,7 +519,30 @@ async function consultSend() {
 
 /* ---------- set it up (sheet) ---------- */
 let SETUP = null;
-async function setupRec(id) { openSheet(`<div><p class="muted">Opening…</p></div>`, false); try { await call("setup_open", {rec_id: id}); } catch (e) { closeSheet(); fail(e); } }
+/* leave a setup while it builds/runs: it keeps going; a chip brings it back (and says when it needs you) */
+let SETUP_HIDDEN = false;
+const SETUP_NEEDS_YOU = s => ["inputs", "preview", "done", "error", "tried"].includes(s.screen)
+  || (s.screen === "running" && (s.waiting != null || s.trouble != null || s.failed != null));
+const bgBtn = () => `<button class="ghost bgbtn" onclick="setupHide()" title="HELM keeps going; reopen it from the chip at the bottom">Keep working ↘</button>`;
+function setupHide() { SETUP_HIDDEN = true; closeSheet(); setupChip(); toast("HELM keeps building in the background. It'll tell you when it needs you."); }
+function setupShow() {
+  if (!SETUP) return;
+  SETUP_HIDDEN = false; $("#setupchip") && $("#setupchip").remove();
+  $("#sheet").classList.add("wide"); $("#sheet").classList.toggle("live", ["building", "inputs", "running"].includes(SETUP.screen));
+  openSheet((SETUP_SCREENS[SETUP.screen] || SETUP_SCREENS.error)(SETUP), false);
+  if ($("#livepanel")) livePaint();
+}
+function setupChip() {
+  if (!SETUP || !SETUP_HIDDEN) return;
+  let c = $("#setupchip");
+  if (!c) { c = document.createElement("button"); c.id = "setupchip"; c.onclick = setupShow; document.body.appendChild(c); }
+  const needs = SETUP_NEEDS_YOU(SETUP);
+  c.className = needs ? "needs" : "";
+  c.innerHTML = needs ? `<b>HELM needs you</b> · “${esc(SETUP.title || "your automation")}” · Open`
+    : `<span class="statusdot watching"></span> ${SETUP.screen === "running" ? "Setting up" : "Building"} “${esc(SETUP.title || "…")}” · ${esc(LIVE.phaseText || "working")} · Open`;
+}
+async function setupRec(id) {
+  if (SETUP && SETUP_HIDDEN && !["done", "error", "tried", "undone"].includes(SETUP.screen)) { toast("Finish the setup that's in progress first."); return setupShow(); } openSheet(`<div><p class="muted">Opening…</p></div>`, false); try { await call("setup_open", {rec_id: id}); } catch (e) { closeSheet(); fail(e); } }
 async function buildNew() {
   openSheet(`<div><h2>Build something new</h2><p class="muted">Describe what you'd like automated. HELM designs it around your Mac, and you review it before anything happens.</p>
     <textarea id="req" rows="3" placeholder="e.g. Every morning, open my class slides and the grading spreadsheet"></textarea>
@@ -487,7 +560,7 @@ const SETUP_SCREENS = {
     ${s.why ? `<div class="card flat" style="border-left:3px solid var(--orange)">${esc(s.why)}</div>` : ""}
     <details style="margin-top:12px"><summary class="muted">See exactly what's sent to ${esc(s.model)}</summary><pre>${esc(s.payload)}</pre></details>
     <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('build')">Build it for my Mac</button></div></div>`,
-  building: s => `<div><h1>Building “${esc(s.title)}”</h1><p class="muted">Everything HELM and Claude are doing, live.</p>
+  building: s => `<div>${bgBtn()}<h1>Building “${esc(s.title)}”</h1><p class="muted">Everything HELM and Claude are doing, live.</p>
     <div class="livegrid"><div class="card flat">${stages(s)}</div><div id="livepanel">${livePanelHtml()}</div></div></div>`,
   inputs: s => `<div><h1>One quick detail</h1><p class="muted">HELM couldn't know this from what it observed.</p>
     <div class="livegrid"><div class="card flat">${stages(s)}</div><div id="livepanel">${livePanelHtml()}</div></div>
@@ -508,14 +581,16 @@ const SETUP_SCREENS = {
     ${s.system_changes && s.system_changes.length ? `<div class="sys"><b>System change</b><ul class="plan">${s.system_changes.map(w => `<li>${esc(w)}</li>`).join("")}</ul><label><input type="checkbox" id="sys"> Allow ${s.system_changes.length > 1 ? "these changes" : "this change"}</label></div>` : ""}
     ${s.error ? `<p class="bad">${esc(s.error)}</p>` : ""}
     <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" onclick="setupClose()">Not now</button><button class="primary" onclick="sa('install',{allow_system:!!($('#sys')&&$('#sys').checked)})">${s.trigger === "once" ? "Set it up now" : "Set it up"}</button></div></div>`,
-  running: s => `<div><h1>Setting up “${esc(s.title)}”</h1><p class="muted">HELM does the steps it can, checks each one really worked, and stops when it needs you.</p>
+  running: s => `<div>${bgBtn()}<h1>Setting up “${esc(s.title)}”</h1><p class="muted">HELM does the steps it can, checks each one really worked, and stops when it needs you.</p>
     <ol class="stages" style="margin-top:12px">${s.steps.map((x, i) => `<li class="${x.state === "done" ? "done" : (x.state === "failed" || x.state === "trouble") ? "failed" : (x.state === "running" || x.state === "checking") ? "active" : ""}" style="align-items:flex-start">
       <span class="sdot">${x.state === "done" ? "✓" : (x.state === "failed" || x.state === "trouble") ? "!" : x.state === "skipped" ? "–" : ""}</span>
-      <div class="grow"><div>${esc(x.label)}${x.state === "checking" ? " <span class=\"faint\">checking…</span>" : ""}</div>
+      <div class="grow"><div>${esc(x.label)}${x.state === "checking" ? " <span class=\"faint\">checking…</span>" : ""}${x.state === "done" && x.verified === true ? ' <span class="pill green">checked ✓</span>' : x.state === "done" && x.verified === null && ["manual", "run_in_terminal"].includes(x.kind) ? ' <span class="pill grey">on your word</span>' : ""}</div>
         ${x.state === "waiting" ? `<div class="card flat" style="margin-top:8px">${x.kind === "run_in_terminal"
           ? `<b>Your turn, in Terminal.</b> <span class="muted">Follow the prompts there (sign in, approve), then come back.</span>`
           : `<b>Your turn.</b>`}
-          ${s.check_failed ? `<p class="bad" style="margin:8px 0 0">HELM checked and it doesn't look finished yet.</p>` : ""}
+          ${x.check ? `<div class="faint" style="margin-top:6px">When you click “I've done it”, HELM checks: <code>${esc(x.check)}</code></div>`
+            : `<div class="faint" style="margin-top:6px">HELM can't check this one automatically, so it'll take your word for it.</div>`}
+          ${s.check_failed ? `<div class="warn" style="margin-top:8px"><b>HELM checked and it isn't done yet.</b>${x.output ? `<pre style="margin:6px 0 0;max-height:120px;overflow:auto">${esc(x.output)}</pre>` : ""}<div class="faint">Finish it, then click “I've done it” again.</div></div>` : ""}
           <div class="row" style="margin-top:10px"><button class="primary" onclick="sa('step_done',{index:${i}})">I've done it</button>
             ${x.kind === "run_in_terminal" ? `<button onclick="sa('terminal_again',{index:${i}})">Open Terminal again</button>` : ""}
             <button class="ghost" onclick="sa('step_skip',{index:${i}})">Skip</button></div></div>` : ""}
@@ -541,6 +616,9 @@ const SETUP_SCREENS = {
   done: s => `<div><div class="bigcheck">✓</div><h1>“${esc(s.title)}” is live</h1>
     <p class="muted">${esc(trig(s.trigger))}${s.trigger !== "manual" ? " while HELM is open" : ""}. It's in <b>My automations</b>, and you'll get a notification each time it runs.</p>
     <div class="card flat"><ul class="plan">${(s.summary || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${(s.final_checks || []).length ? `<div class="card flat" style="margin-top:10px"><b>Final check</b> <span class="faint">HELM re-checked every step it can</span>
+      <ul class="lv-checks" style="max-height:none;margin-top:6px">${s.final_checks.map(c => `<li class="${c.ok ? "c-ok" : "c-bad"}"><span class="ic">${c.ok ? "✓" : "✕"}</span><div>${esc(c.label)}<div class="d"><code>${esc(c.check)}</code>${c.ok ? "" : " → " + esc(c.output)}</div></div></li>`).join("")}</ul></div>` : ""}
+    ${(s.unchecked || []).length ? `<p class="faint">Not checkable automatically (on your word): ${s.unchecked.map(esc).join("; ")}</p>` : ""}
     ${s.note ? `<p class="faint">${esc(s.note)}</p>` : ""}
     ${s.trigger === "once" ? "" : `<button class="primary big" style="width:100%;margin-top:16px" onclick="sa('try')">Try it out</button>`}
     <div class="row" style="margin-top:10px"><button onclick="undoAll()">Undo everything it did</button><div class="grow"></div><button class="ghost" onclick="setupClose()">Done</button></div></div>`,
@@ -561,18 +639,25 @@ const SETUP_SCREENS = {
       ${s.can_retry ? `<button class="primary" onclick="sa('retry')">Try again</button>` : ""}</div></div>`,
 };
 on("setup", s => {
+  if (SETUP_HIDDEN) {
+    const wasNeeding = SETUP && SETUP_NEEDS_YOU(SETUP); SETUP = s; setupChip();
+    if (SETUP_NEEDS_YOU(s) && !wasNeeding) toast(s.screen === "done" ? `“${s.title}” is ready.` : `“${s.title}” needs you. Click the chip to continue.`);
+    return;
+  }
   if (s.screen === "confirm") liveReset();
   if (s.screen === "running" && (!SETUP || SETUP.screen !== "running")) { LIVE.checks = []; LIVE.think = ""; LIVE.searches = []; LIVE.design = null; LIVE.phaseText = "Setting it up"; }
   $("#sheet").classList.add("wide");
+  $("#sheet").classList.toggle("live", ["building", "inputs", "running"].includes(s.screen));
   const prev = SETUP && SETUP.screen; SETUP = s;
   const html = (SETUP_SCREENS[s.screen] || SETUP_SCREENS.error)(s);
   if (!$("#sheet").classList.contains("on")) openSheet(html, false);
   else if (prev === s.screen && s.screen === "building") { $("#sheet").innerHTML = html; }   // smooth in-place stage ticks
   else setSheet(html);
+  if ($("#livepanel")) livePaint();   // refill the live panel right away (never shows empty for a frame)
 });
 function undoAll() { sa("undo"); }   // one click: everything it did is reversed
 function setupInputs() { const a = {}; document.querySelectorAll("#f input").forEach(i => a[i.name] = i.value); sa("inputs", {answers: a}); }
-async function setupClose() { await sa("close"); SETUP = null; closeSheet(); await refresh(); renderShell(); }
+async function setupClose() { await sa("close"); SETUP = null; SETUP_HIDDEN = false; $("#setupchip") && $("#setupchip").remove(); closeSheet(); await refresh(); renderShell(); }
 
 /* ---------- automations ---------- */
 async function vAutos() {
@@ -712,7 +797,8 @@ function livePaint() {
   el.querySelectorAll(".lv-checks").forEach(n => n.scrollTop = n.scrollHeight);
 }
 let paintQueued = false;
-function liveSchedule() { if (!paintQueued) { paintQueued = true; requestAnimationFrame(() => { paintQueued = false; livePaint(); }); } }
+let chipQueued = false;
+function liveSchedule() { if (SETUP_HIDDEN) { if (!chipQueued) { chipQueued = true; setTimeout(() => { chipQueued = false; setupChip(); }, 500); } return; } if (!paintQueued) { paintQueued = true; requestAnimationFrame(() => { paintQueued = false; livePaint(); }); } }
 on("setup_live", d => {
   const L = LIVE;
   if (d.kind === "phase") { L.phase = d.name; L.phaseText = d.text; }
@@ -754,11 +840,19 @@ function liveCard(d) {
   setTimeout(() => c.remove(), 45000);
 }
 on("live_rec", liveCard);
+on("window_shown", async () => {
+  if (!S.onboarded) return;
+  await refresh().catch(() => {});
+  const st = await call("setup_current").catch(() => ({}));
+  if (st && st.screen) { SETUP = st; if (SETUP_HIDDEN || !$("#sheet").classList.contains("on")) { SETUP_HIDDEN = true; setupChip(); } else setupShow(); }
+});
 on("navigate", d => { if (S && S.onboarded) go(d.route); });
 
 /* ======================= boot ======================= */
 (async () => {
   try { await refresh(); } catch (e) { $("#root").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   if (!S.onboarded) obRender(); else renderShell(true);
+  // a setup was in progress when the window closed: bring back its chip
+  if (S.onboarded) call("setup_current").then(st => { if (st && st.screen) { SETUP = st; SETUP_HIDDEN = true; setupChip(); } }).catch(() => {});
 })();
 </script></body></html>

@@ -136,7 +136,7 @@ session-end recs skip what was already surfaced.
 Recording invariants: probes fail soft; sleep/lock gaps are idle; sessions count
 active seconds; interruptions pause as `interrupted` (resumable), never "watching".
 
-## Conventions (from fileAgent / sreAgents)
+## Conventions 
 - Boring code, legible end-to-end. Atomic writes. Audit every action in
   `audit_log` (actions only, never activity data).
 - Recipes / detectors / fix templates / playbook items must stay general:
