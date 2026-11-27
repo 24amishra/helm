@@ -271,7 +271,9 @@ class SetupFlow:
         self.stage_state["install"] = "done"
         self.stage_state["done"] = "done"
         self.screen = "done"
-        self._send(summary=self.plan.lines, trigger=self.spec.trigger.type, try_hint=self.try_hint(),
+        from . import code_export
+        where = code_export.where(self.automation_id, self.spec) if self.automation_id else None
+        self._send(summary=self.plan.lines, trigger=self.spec.trigger.type, try_hint=self.try_hint(), where=where,
                    final_checks=getattr(self, "final_checks", []),
                    unchecked=[r["label"] for r in getattr(self, "steps", []) if r.get("state") == "done"
                               and r.get("verified") is None and r.get("kind") in ("manual", "run_in_terminal")])

@@ -424,6 +424,8 @@ def install(conn: sqlite3.Connection, spec: AutomationSpec, prof: dict, *, appro
             conn.execute("INSERT INTO feedback (recommendation_id, response, note, created_at) VALUES (?,?,?,?)",
                          (recommendation_id, "approved", f"installed as automation #{aid}", now))
     audit(conn, "install", f"automation={aid}", ts=now)
+    from . import code_export
+    code_export.mark(aid, spec, "Installed")   # a readable copy of its code, for you
     return aid
 
 
@@ -587,6 +589,8 @@ def replace_step(conn: sqlite3.Connection, aid: int, idx: int, new_step: dict) -
                       for i, st in enumerate(validated.steps) if st.action == "script"}
     conn.execute("UPDATE automations SET params=? WHERE id=?", (json.dumps(params), aid))
     audit(conn, "step_fixed", f"automation={aid} step={idx}")
+    from . import code_export
+    code_export.mark(aid, validated, f"Step {idx + 1} was fixed")
     return validated
 
 
@@ -628,6 +632,8 @@ def undo_everything(conn: sqlite3.Connection, aid: int, reason: str = "undone by
     HelmExecutor(conn).uninstall(row)
     conn.execute("UPDATE automations SET status='off', status_reason=?, undone_at=? WHERE id=?", (reason, time.time(), aid))
     audit(conn, "undo_everything", f"automation={aid}")
+    from . import code_export
+    code_export.mark(aid, spec, "Undone: everything it did was reversed. Kept here for reference")
     return report
 
 

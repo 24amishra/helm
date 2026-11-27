@@ -123,6 +123,8 @@ main{overflow:auto;padding:40px 38px 40px}
 .switch input:checked+span{background:var(--orange)}.switch input:checked+span:before{transform:translateX(16px)}
 .switch input:disabled+span{opacity:.45;cursor:not-allowed}
 .togrow{display:flex;gap:14px;align-items:flex-start;padding:10px 0}.togrow+.togrow{border-top:1px dashed var(--line)}
+details.where{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}details.where summary{cursor:pointer}
+details.where code,#wherehelm code{font-size:12px;background:var(--peach-2);padding:1px 6px;border-radius:6px}
 .recbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--white);padding:8px 0}
 .seg{display:inline-flex;background:var(--peach-2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-size:13px;color:var(--muted)}
@@ -397,6 +399,11 @@ async function renderView() {
     const html = await ({home: vHome, recs: vRecs, autos: vAutos, activity: vActivity, memory: vMemory, settings: vSettings})[route]();
     swap(v, `<div class="stagger">${html}</div>`);
     if (route === "recs") paintRecs();
+    if (route === "settings") call("where").then(w => { const el = $("#wherehelm"); if (el) el.innerHTML = `<b>Where HELM lives</b>
+      <div class="kv"><span>HELM's source code</span><span><code>${esc(w.repo)}</code></span></div>
+      <div class="kv"><span>The app's Python code</span><span><code>${esc(w.package)}</code></span></div>
+      <div class="kv"><span>Everything HELM records, and each automation's code</span><span><code>${esc(w.data)}</code></span></div>
+      <div class="row" style="margin-top:10px"><button onclick="reveal('helm_source','finder')">Show source in Finder</button><button onclick="reveal('helm_source','editor')">Open source in editor</button><button class="ghost" onclick="reveal('data','finder')">Show data folder</button></div>`; }).catch(() => {});
   } catch (e) { swap(v, `<div class="empty">${esc(e.message)}</div>`); }
 }
 
@@ -413,7 +420,7 @@ function bgCard(compact) {
     <div class="togrow"><label class="switch"><input type="checkbox" ${b.background ? "checked" : ""} onchange="setBg({background:this.checked})"><span></span></label>
       <div><div>Keep watching while HELM is open</div><div class="faint">Instead of one ${S.session_minutes}-minute look, HELM keeps learning in rolling ${b.chunk_minutes || 60}-minute sessions. Pause, the hotkey and Never watch work as always.</div></div></div>
     <div class="togrow"><label class="switch"><input type="checkbox" ${b.background_design ? "checked" : ""} ${connected ? "" : "disabled"} onchange="setBg({background_design:this.checked})"><span></span></label>
-      <div><div>Build automations ahead of time</div><div class="faint">When HELM spots something it can automate, it writes the code with Claude, checks it against your Mac and dry-runs it, so it's ready to review. <b>Nothing is installed until you approve it.</b> Sends what “Set it up” sends; at most ${b.design_per_day ?? 3} a day.${connected ? "" : " Connect Claude first."}</div></div></div></div>`;
+      <div><div>Build automations ahead of time</div><div class="faint">When HELM spots something it can automate, it writes the code with Claude and checks it against your Mac, so it's ready to review. When you open it you'll see the code and a dry run. <b>Nothing is installed until you approve it.</b> Sends what “Set it up” sends; at most ${b.design_per_day ?? 3} a day.${connected ? "" : " Connect Claude first."}</div></div></div></div>`;
 }
 async function setBg(changes) {
   try { await call("settings_set", changes); await refresh(); toast(changes.background === true ? "HELM will keep learning while it's open." : changes.background === false ? "Background mode is off." : changes.background_design ? "HELM will build ideas ahead for your review." : "Okay, no designing ahead."); renderView(); }
@@ -590,6 +597,7 @@ const SETUP_SCREENS = {
   preview: s => `<div><h1>${esc(s.title)}</h1><p class="muted">${esc(trig(s.trigger))}. Here's exactly what HELM will do:</p>
     ${s.why ? `<div class="card flat" style="border-left:3px solid var(--orange)"><b>Why this fits you:</b> ${esc(s.why)}</div>` : ""}
     <div class="card flat" style="margin-top:10px"><ul class="plan">${s.plan.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    <p class="faint" style="margin:8px 2px 0">After you approve, a readable copy of its code is saved in <code>~/helm/data/automations/</code> (open it any time from My automations).</p>
     ${s.warnings && s.warnings.length ? `<div class="warn"><b>Heads-up</b><ul class="plan">${s.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
     ${(s.scripts || []).map((sc, i) => `<div class="card flat" style="margin-top:10px"><div class="row"><b class="grow">${sc.interactive ? "In Terminal, with you" : "Code HELM wrote"}: ${esc(sc.purpose)}</b><span class="pill grey">${esc(sc.language)}</span></div>
       <div class="chips" style="margin-top:8px">${sc.writes.map(w => `<span class="chip" style="padding-right:11px">✎ ${esc(w)}</span>`).join("") || `<span class="chip" style="padding-right:11px">read-only</span>`}
@@ -637,6 +645,7 @@ const SETUP_SCREENS = {
   done: s => `<div><div class="bigcheck">✓</div><h1>“${esc(s.title)}” is live</h1>
     <p class="muted">${esc(trig(s.trigger))}${s.trigger !== "manual" ? " while HELM is open" : ""}. It's in <b>My automations</b>, and you'll get a notification each time it runs.</p>
     <div class="card flat"><ul class="plan">${(s.summary || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${s.where ? `<div class="card flat" style="margin-top:10px">${whereHtml(s.where, s.automation_id, true)}</div>` : ""}
     ${(s.final_checks || []).length ? `<div class="card flat" style="margin-top:10px"><b>Final check</b> <span class="faint">HELM re-checked every step it can</span>
       <ul class="lv-checks" style="max-height:none;margin-top:6px">${s.final_checks.map(c => `<li class="${c.ok ? "c-ok" : "c-bad"}"><span class="ic">${c.ok ? "✓" : "✕"}</span><div>${esc(c.label)}<div class="d"><code>${esc(c.check)}</code>${c.ok ? "" : " → " + esc(c.output)}</div></div></li>`).join("")}</ul></div>` : ""}
     ${(s.unchecked || []).length ? `<p class="faint">Not checkable automatically (on your word): ${s.unchecked.map(esc).join("; ")}</p>` : ""}
@@ -681,6 +690,16 @@ function setupInputs() { const a = {}; document.querySelectorAll("#f input").for
 async function setupClose() { await sa("close"); SETUP = null; SETUP_HIDDEN = false; $("#setupchip") && $("#setupchip").remove(); closeSheet(); await refresh(); renderShell(); }
 
 /* ---------- automations ---------- */
+/* where code lives: every automation has a readable folder; HELM's own source is shown in settings */
+function whereHtml(w, aid, open) {
+  if (!w) return "";
+  return `<details class="where" ${open ? "open" : ""}><summary><b>Code &amp; where it lives</b> <code>${esc(w.folder)}</code></summary>
+    <div class="chips" style="margin:8px 0">${w.files.map(f => `<span class="chip" style="padding-right:11px">📄 ${esc(f)}</span>`).join("")}</div>
+    ${w.footprint.length ? `<div class="faint" style="margin-bottom:4px">What it touches on your Mac</div><ul class="plan" style="margin:0 0 8px">${w.footprint.map(f => `<li>Step ${f.step}: ${esc(f.what)} <code>${esc(f.path)}</code></li>`).join("")}</ul>` : ""}
+    <div class="row"><button onclick="reveal('automation:${aid}','finder')">Show in Finder</button><button onclick="reveal('automation:${aid}','editor')">Open in editor</button></div>
+    <p class="faint" style="margin:8px 0 0">A readable copy. HELM runs the exact (SHA-256 pinned) code you approved; editing these files changes nothing.</p></details>`;
+}
+async function reveal(target, how) { try { await call("reveal", {target, how}); } catch (e) { fail(e); } }
 async function vAutos() {
   const {automations, proposals} = await call("list_automations");
   const trigTxt = t => ({file_appears: "When a file appears", daily: "Daily", manual: "When you click Run"})[t];
@@ -692,7 +711,7 @@ async function vAutos() {
           ${a.reason && a.status !== "active" ? `<div class="faint">${esc(a.reason)}</div>` : ""}</div>
         ${a.status === "active" ? `<button onclick="autoAct(${a.id},'run')">Run now</button><button class="ghost" onclick="autoAct(${a.id},'off')">Turn off</button>`
           : `<span class="pill grey">${esc(a.status)}</span><button onclick="autoAct(${a.id},'reenable')">Turn back on</button>`}
-        <button class="ghost" onclick="undoAllAuto(${a.id})">Undo everything</button></div></div>`).join("")
+        <button class="ghost" onclick="undoAllAuto(${a.id})">Undo everything</button></div>${whereHtml(a.where, a.id, false)}</div>`).join("")
       : `<div class="empty">No automations yet. Set one up from your recommendations.</div>`}`;
 }
 async function autoAct(id, action) { try { const r = await call("automation_action", {automation_id: id, action}); toast(r.message); renderView(); } catch (e) { fail(e); } }
@@ -740,6 +759,7 @@ async function vSettings() {
         <div class="kv"><span>Folder names shared with Claude</span><span>${p.share_folder_names ? "Yes" : "No"}</span></div>
         <div class="row" style="margin-top:12px"><button onclick="refreshTech()">Update HELM's ideas library</button></div></div></div>
     ${bgCard(true)}
+    <div class="card flat" style="margin-top:14px" id="wherehelm"><b>Where HELM lives</b><div class="faint">Loading…</div></div>
     <div class="card flat" style="margin-top:14px"><div class="row"><div class="grow"><b>Claude</b>
       <div class="muted">${S.claude && S.claude.connected ? `Connected with your API key ${esc(S.claude.hint)}${S.claude.source === "shell" ? " (from your shell environment)" : ""}.` : "Not connected. HELM can't design automations or suggest new ideas until you add your Anthropic API key."}</div></div>
       ${S.claude && S.claude.source === "file" ? `<button class="ghost" onclick="removeKey()">Disconnect</button>` : ""}</div>

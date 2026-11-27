@@ -133,6 +133,14 @@ deterministic detectors run over the session so far. A clear habit becomes one r
 (≥3 active min, ≤2 per session, ≥5 min apart, each habit surfaced live only once, automated
 or dismissed habits skipped). The macOS notification is generic (no sites/files), and
 session-end recs skip what was already surfaced.
+Opportunities (`opportunities.py`): services you use (apps, top apps, Chrome sites) × AI tools
+you have (Claude Code, Claude app) − what's already connected (server NAMES only from
+~/.claude.json) → "HELM can build it" recs, each with an offline template whose every step has a
+verify. Background mode (`background.py`, ~/helm/settings.json, off by default): rolling
+sessions while open; optional design-ahead with Claude (≤ N/day) that NEVER installs. Every
+install still needs approval. Stop turns background off. Manual/terminal steps carry verify
+checks; setups end with a final re-check. Each automation's code is exported read-only to
+`data/automations/<id>-<name>/` (`code_export.py`); HELM runs the pinned copy, not these files.
 Recording invariants: probes fail soft; sleep/lock gaps are idle; sessions count
 active seconds; interruptions pause as `interrupted` (resumable), never "watching".
 

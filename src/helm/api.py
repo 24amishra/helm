@@ -19,7 +19,7 @@ from typing import Callable, Optional
 
 import yaml
 
-from . import (agent_context, background, consultant, credentials, fs_audit, learning, maintenance, memory, privacy, state,
+from . import (agent_context, background, code_export, consultant, credentials, fs_audit, learning, maintenance, memory, privacy, state,
                system_profile as sp)
 from .db import connect, read_state
 from .profile import Profile, ensure_profile, load_profile
@@ -368,9 +368,13 @@ class Api:
                     trig = spec_of(a).trigger.type
                 except Exception:
                     trig = "manual"
+                try:
+                    where = code_export.where(a["id"], spec_of(a))
+                except Exception:
+                    where = None
                 out.append({"id": a["id"], "title": a["title"], "status": a["status"], "reason": a["status_reason"],
                             "trigger": trig, "runs": a["runs"], "saved": learning.fmt_duration(a["saved"]),
-                            "last_run": a["last_run"], "version": a["version"]})
+                            "last_run": a["last_run"], "version": a["version"], "where": where})
             props = [dict(p) for p in conn.execute("SELECT * FROM automation_proposals WHERE status='pending'")]
         return {"automations": out, "proposals": props}
 
@@ -432,6 +436,40 @@ class Api:
 
     def m_claude_remove_key(self) -> dict:
         return credentials.remove(self.cfg.home)
+
+    def m_where(self) -> dict:
+        return code_export.helm_source()
+
+    def m_reveal(self, target: str, how: str = "finder") -> dict:
+        """Show code in Finder or the editor. Paths are computed here; the page can't pass one."""
+        import shutil
+        import subprocess
+        from .automations import spec_of
+        if target.startswith("automation:"):
+            aid = int(target.split(":", 1)[1])
+            with connect(self.cfg.db_path) as conn:
+                row = conn.execute("SELECT * FROM automations WHERE id=?", (aid,)).fetchone()
+            spec = spec_of(row)
+            folder = code_export.folder_for(aid, spec.title)
+            if not folder.exists():
+                code_export.export(aid, spec, note="Exported on request")
+        elif target == "helm_source":
+            folder = Path(code_export.helm_source()["repo_abs"])
+        elif target == "data":
+            folder = self.cfg.data_dir
+        else:
+            raise ValueError(target)
+        if how == "editor":
+            if shutil.which("code"):
+                subprocess.run(["code", str(folder)], check=False)
+            elif (Path("/Applications/Visual Studio Code.app")).exists():
+                subprocess.run(["open", "-a", "Visual Studio Code", str(folder)], check=False)
+            else:
+                readme = folder / "README.md"
+                subprocess.run(["open", "-t", str(readme if readme.exists() else folder)], check=False)
+        else:
+            subprocess.run(["open", str(folder)], check=False)
+        return {"path": str(folder)}
 
     def m_open_url(self, which: str) -> dict:
         """Open a fixed, known page in the browser (never an arbitrary URL from the page)."""
