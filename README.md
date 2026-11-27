@@ -15,8 +15,7 @@ For each one it suggests a fix. Approve one and HELM designs it for *your* Mac, 
 exactly what it will do, sets it up, and keeps a running count of the time it saves you.
 Anything it sets up can be undone in one click.
 
-> Early preview. It works on the author's Mac and is now being tried by friends. Expect rough
-> edges, and please [open an issue](../../issues) when something breaks.
+
 
 ## What you need
 
